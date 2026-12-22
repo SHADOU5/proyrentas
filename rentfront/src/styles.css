@@ -1,1 +1,113 @@
-/* You can add global styles to this file, and also import other style files */
+/* Estilos globales de Rentas */
+:root {
+  --primario: #2563eb;
+  --primario-oscuro: #1d4ed8;
+  --peligro: #dc2626;
+  --exito: #16a34a;
+  --texto: #1f2937;
+  --suave: #6b7280;
+  --borde: #e5e7eb;
+  --fondo: #f8fafc;
+  --radio: 10px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--texto);
+  background: var(--fondo);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: var(--primario); }
+h1 { margin: 0 0 1rem; font-size: 1.8rem; }
+h3 { margin: 0.25rem 0; font-size: 1.1rem; }
+h3 a { color: inherit; text-decoration: none; }
+
+/* Barra superior */
+.barra {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;
+  padding: 0.75rem 1.5rem; background: #fff; border-bottom: 1px solid var(--borde);
+  position: sticky; top: 0; z-index: 10;
+}
+.marca { font-weight: 700; font-size: 1.25rem; text-decoration: none; color: var(--texto); }
+.barra nav { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.barra nav a:not(.boton) { text-decoration: none; color: var(--suave); }
+.barra nav a.activo { color: var(--primario); font-weight: 600; }
+.enlace { background: none; border: 0; color: var(--suave); cursor: pointer; font: inherit; padding: 0; }
+.enlace:hover { color: var(--peligro); }
+
+.contenido { max-width: 1100px; margin: 0 auto; padding: 1.5rem; }
+
+/* Botones */
+.boton {
+  display: inline-block; background: var(--primario); color: #fff; border: 0; border-radius: var(--radio);
+  padding: 0.6rem 1.2rem; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; text-align: center;
+}
+.boton:hover { background: var(--primario-oscuro); }
+.boton:disabled { opacity: 0.5; cursor: not-allowed; }
+.boton.chico { padding: 0.35rem 0.8rem; font-size: 0.9rem; }
+.boton.secundario { background: #fff; color: var(--primario); border: 1px solid var(--primario); }
+.boton.peligro { background: var(--peligro); }
+
+/* Formularios */
+form { display: flex; flex-direction: column; gap: 0.9rem; }
+label { display: flex; flex-direction: column; gap: 0.3rem; font-weight: 500; font-size: 0.95rem; }
+label small, .nota { color: var(--suave); font-weight: 400; font-size: 0.85rem; }
+input, select, textarea {
+  font: inherit; padding: 0.55rem 0.7rem; border: 1px solid var(--borde); border-radius: 8px; background: #fff;
+}
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--primario); border-color: transparent; }
+input.ng-invalid.ng-touched, textarea.ng-invalid.ng-touched { border-color: var(--peligro); }
+fieldset { border: 1px solid var(--borde); border-radius: var(--radio); padding: 1rem; }
+legend { font-weight: 600; padding: 0 0.4rem; }
+.fila { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+.selector-ubicacion { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
+
+/* Paneles y mensajes */
+.panel { background: #fff; border: 1px solid var(--borde); border-radius: var(--radio); padding: 1.5rem; max-width: 720px; margin: 0 auto; }
+.panel.angosto { max-width: 420px; }
+.alerta { padding: 0.7rem 1rem; border-radius: 8px; margin: 0.5rem 0; }
+.alerta.error { background: #fef2f2; color: var(--peligro); border: 1px solid #fecaca; }
+.alerta.exito { background: #f0fdf4; color: var(--exito); border: 1px solid #bbf7d0; }
+.estado { color: var(--suave); }
+.volver { display: inline-block; margin-bottom: 1rem; text-decoration: none; }
+
+/* Portada y búsqueda */
+.portada { background: #fff; border: 1px solid var(--borde); border-radius: var(--radio); padding: 1.5rem; margin-bottom: 1.5rem; }
+.portada p { color: var(--suave); margin-top: -0.5rem; }
+.filtros { flex-direction: row; align-items: flex-end; gap: 1rem; }
+.filtros app-selector-ubicacion { flex: 1; }
+
+/* Tarjetas */
+.grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1.25rem; }
+.tarjeta { background: #fff; border: 1px solid var(--borde); border-radius: var(--radio); overflow: hidden; height: 100%; display: flex; flex-direction: column; }
+.tarjeta-imagen img, .sin-imagen { width: 100%; height: 170px; object-fit: cover; display: block; }
+.sin-imagen { display: grid; place-items: center; background: #eef2f7; color: var(--suave); }
+.tarjeta-cuerpo { padding: 0.9rem 1rem 1rem; display: flex; flex-direction: column; gap: 0.2rem; flex: 1; }
+.tarjeta-cuerpo p { margin: 0; }
+.precio { font-weight: 700; color: var(--primario); font-size: 1.1rem; }
+.precio small { color: var(--suave); font-weight: 400; }
+.precio.grande { font-size: 1.6rem; }
+.ubicacion { color: var(--suave); font-size: 0.9rem; }
+.detalle { font-size: 0.9rem; }
+.acciones { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: auto; padding-top: 0.6rem; }
+.etiqueta { display: inline-block; font-size: 0.75rem; padding: 0.15rem 0.5rem; border-radius: 999px; background: #fef3c7; color: #92400e; margin-top: 0.4rem; }
+.etiqueta.publicada { background: #dcfce7; color: #166534; }
+.encabezado { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; gap: 1rem; }
+.encabezado h1 { margin: 0; }
+
+/* Detalle de habitación */
+article.detalle { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; background: #fff; border: 1px solid var(--borde); border-radius: var(--radio); padding: 1.5rem; font-size: 1rem; }
+.detalle-imagen { width: 100%; border-radius: var(--radio); object-fit: cover; max-height: 420px; }
+.descripcion { white-space: pre-line; line-height: 1.5; }
+.contacto { background: var(--fondo); border-radius: var(--radio); padding: 1rem; margin: 1rem 0; }
+.contacto p { margin-top: 0; }
+.vista-previa { max-width: 260px; border-radius: 8px; }
+
+.crear-ubicacion { display: grid; gap: 1.25rem; margin-top: 1.5rem; }
+.crear-ubicacion form { flex-direction: row; align-items: flex-end; }
+.crear-ubicacion label { flex: 1; }
+
+@media (max-width: 700px) {
+  .selector-ubicacion, .fila, article.detalle { grid-template-columns: 1fr; }
+  .filtros, .crear-ubicacion form { flex-direction: column; align-items: stretch; }
+}
