@@ -1,12 +1,31 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { AuthService } from './core/auth.service';
 
 @Component({
-  imports: [RouterOutlet],
   selector: 'app-root',
-  styleUrl: './app.css',
-  templateUrl: './app.html',
+  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  template: `
+    <header class="barra">
+      <a routerLink="/" class="marca">🏠 Rentas</a>
+      <nav>
+        <a routerLink="/" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }">Buscar</a>
+        @if (auth.autenticado()) {
+          <a routerLink="/mis-habitaciones" routerLinkActive="activo">Mis habitaciones</a>
+          <a routerLink="/ubicaciones" routerLinkActive="activo">Ubicaciones</a>
+          <a routerLink="/perfil" routerLinkActive="activo">{{ auth.usuario()?.nombre ?? 'Perfil' }}</a>
+          <button class="enlace" (click)="auth.logout()">Salir</button>
+        } @else {
+          <a routerLink="/login" routerLinkActive="activo">Iniciar sesión</a>
+          <a routerLink="/registro" class="boton chico">Registrarse</a>
+        }
+      </nav>
+    </header>
+    <main class="contenido">
+      <router-outlet />
+    </main>
+  `,
 })
 export class App {
-  protected readonly title = signal('rentfront');
+  protected readonly auth = inject(AuthService);
 }

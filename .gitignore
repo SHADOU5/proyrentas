@@ -5,3 +5,4 @@ target/
 .env
 application*.properties
 application*.yml
+rentas/.maven-cache/
