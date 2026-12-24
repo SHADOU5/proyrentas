@@ -25,7 +25,7 @@ export class AuthService {
 
   constructor() {
     if (this.autenticado()) {
-      this.cargarPerfil().subscribe();
+      queueMicrotask(() => this.cargarPerfil().subscribe());
     }
   }
 
