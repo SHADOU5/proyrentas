@@ -3,6 +3,8 @@ package com.rent.rentas.model;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -12,12 +14,16 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "usuarios")
 public class Usuario {
+
+    public enum Rol { PROPIETARIO, ADMIN }
 
     public record RegistrationRequest(
             @NotBlank @Size(max = 100) String nombre,
@@ -43,10 +49,12 @@ public class Usuario {
     public record TokenResponse(String accessToken, String refreshToken, String tokenType,
                                 long expiresIn, long refreshExpiresIn) {}
 
-    public record Response(Long id, String nombre, String correo, String telefono, LocalDateTime fechaRegistro) {
+    public record Response(Long id, String nombre, String correo, String telefono, LocalDateTime fechaRegistro,
+                           Rol rol, boolean bloqueado) {
         public static Response desde(Usuario usuario) {
             return new Response(usuario.getId(), usuario.getNombre(), usuario.getCorreo(),
-                    usuario.getTelefono(), usuario.getFechaRegistro());
+                    usuario.getTelefono(), usuario.getFechaRegistro(),
+                    usuario.getRol(), usuario.isBloqueado());
         }
     }
 
@@ -75,6 +83,14 @@ public class Usuario {
     @Column(length = 30)
     private String telefono;
 
+    // Si está vacío (cuentas antiguas), es un propietario.
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(length = 20)
+    private Rol rol;
+
+    private Boolean bloqueado;
+
     @Column(length = 64)
     private String refreshTokenHash;
 
@@ -101,6 +117,10 @@ public class Usuario {
     public void setClave(String clave) { this.clave = clave; }
     public String getTelefono() { return telefono; }
     public void setTelefono(String telefono) { this.telefono = telefono; }
+    public Rol getRol() { return rol == null ? Rol.PROPIETARIO : rol; }
+    public void setRol(Rol rol) { this.rol = rol; }
+    public boolean isBloqueado() { return Boolean.TRUE.equals(bloqueado); }
+    public void setBloqueado(boolean bloqueado) { this.bloqueado = bloqueado; }
     @JsonIgnore
     public String getRefreshTokenHash() { return refreshTokenHash; }
     public void setRefreshTokenHash(String refreshTokenHash) { this.refreshTokenHash = refreshTokenHash; }

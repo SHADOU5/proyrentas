@@ -7,6 +7,7 @@ export class AuthUseCases {
   private readonly session = inject(AuthService);
   readonly usuario = this.session.usuario;
   readonly autenticado = this.session.autenticado;
+  readonly esAdmin = this.session.esAdmin;
 
   registrar(datos: Parameters<AuthService['registrar']>[0]) { return this.session.registrar(datos); }
   login(correo: string, clave: string) { return this.session.login(correo, clave); }

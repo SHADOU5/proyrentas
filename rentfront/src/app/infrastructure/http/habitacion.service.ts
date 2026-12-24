@@ -31,6 +31,14 @@ export class HabitacionService {
     return this.http.get<Habitacion[]>(`${this.url}/mias`);
   }
 
+  todas(): Observable<Habitacion[]> {
+    return this.http.get<Habitacion[]>(`${this.url}/todas`);
+  }
+
+  cambiarSuspension(id: number, suspendida: boolean): Observable<Habitacion> {
+    return this.http.patch<Habitacion>(`${this.url}/${id}/suspension`, { suspendida });
+  }
+
   crear(datos: HabitacionRequest): Observable<Habitacion> {
     return this.http.post<Habitacion>(this.url, datos);
   }

@@ -154,3 +154,17 @@ article.detalle { display: grid; grid-template-columns: 1.25fr 1fr; gap: 2.5rem;
 .elegir-fotos { align-items: center; justify-content: center; padding: 1.1rem; border: 2px dashed #8fa19a; border-radius: var(--radio); cursor: pointer; text-align: center; }
 .elegir-fotos:hover, .elegir-fotos:focus-within { border-color: var(--primario); background: #e9f0ec; }
 .elegir-fotos input { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; opacity: 0; }
+
+
+/* Administración */
+.pestanas { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--borde); }
+.pestanas button { padding: 0.5rem 0; border: 0; border-bottom: 4px solid transparent; background: none; color: var(--suave); font: inherit; font-size: 1.1rem; cursor: pointer; }
+.pestanas button.activa { border-bottom-color: var(--cartel); color: var(--texto); font-weight: 650; }
+.buscador { max-width: 420px; margin-bottom: 1.25rem; }
+.tabla { overflow-x: auto; background: #fff; border-radius: var(--radio); }
+.tabla table { width: 100%; min-width: 760px; border-collapse: collapse; }
+.tabla th, .tabla td { padding: 0.8rem 1rem; border-bottom: 1px solid var(--borde); text-align: left; vertical-align: middle; }
+.tabla th { color: var(--suave); font-size: 0.92rem; font-weight: 600; }
+.tabla .acciones { flex-wrap: nowrap; margin: 0; padding: 0; }
+.tabla .etiqueta { margin: 0; }
+.etiqueta.suspendida { background: #f9e4e2; color: #8c1d17; }

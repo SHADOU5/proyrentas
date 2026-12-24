@@ -25,6 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ApiFlujoTests {
 
     private static final String CLAVE = "ClaveSegura123";
+    private static final String ADMIN = "admin@example.com";
 
     private final HttpClient http = HttpClient.newHttpClient();
 
@@ -109,12 +110,14 @@ class ApiFlujoTests {
     }
 
     @Test
-    @DisplayName("Crear ubicaciones: 401 sin token, 409 si ya existe")
+    @DisplayName("Solo el administrador crea ubicaciones")
     void crearUbicacion() throws Exception {
-        assertEquals(401, pedir("POST", "/api/ubicaciones/regiones", null, "{\"nombre\":\"Lima\"}").estado());
+        String lima = "{\"nombre\":\"lima\"}";
+        assertEquals(401, pedir("POST", "/api/ubicaciones/regiones", null, lima).estado());
         String correo = correoNuevo();
         registrar(correo);
-        assertEquals(409, pedir("POST", "/api/ubicaciones/regiones", token(correo), "{\"nombre\":\"lima\"}").estado());
+        assertEquals(403, pedir("POST", "/api/ubicaciones/regiones", token(correo), lima).estado());
+        assertEquals(409, pedir("POST", "/api/ubicaciones/regiones", token(ADMIN), lima).estado());
     }
 
     // ---------- Habitaciones ----------
@@ -236,6 +239,79 @@ class ApiFlujoTests {
         assertEquals(200, pedir("DELETE", ruta, token, null).estado());
         assertEquals(404, pedir("GET", "/api/habitaciones/fotos/" + foto, null, null).estado());
         assertEquals(204, pedir("DELETE", "/api/habitaciones/" + id, token, null).estado());
+    }
+
+    // ---------- Administrador ----------
+
+    @Test
+    @DisplayName("Un propietario no puede entrar a las funciones del administrador")
+    void funcionesDeAdministrador() throws Exception {
+        String correo = correoNuevo();
+        assertEquals("PROPIETARIO", registrar(correo).leer("$.rol"));
+        String token = token(correo);
+        assertEquals(401, pedir("GET", "/api/admin/usuarios", null, null).estado());
+        assertEquals(403, pedir("GET", "/api/admin/usuarios", token, null).estado());
+        assertEquals(403, pedir("GET", "/api/habitaciones/todas", token, null).estado());
+        assertEquals(403, pedir("PATCH", "/api/habitaciones/1/suspension", token, "{\"suspendida\":true}").estado());
+
+        String admin = token(ADMIN);
+        assertEquals("ADMIN", pedir("GET", "/api/usuarios/me", admin, null).leer("$.rol"));
+        List<String> correos = pedir("GET", "/api/admin/usuarios", admin, null).leer("$[*].correo");
+        assertTrue(correos.contains(correo));
+    }
+
+    @Test
+    @DisplayName("El administrador suspende un anuncio y el propietario ya no puede publicarlo")
+    void suspenderAnuncio() throws Exception {
+        String correo = correoNuevo();
+        registrar(correo);
+        String token = token(correo);
+        String admin = token(ADMIN);
+        long distrito = distritoId("Ica", "Ica", "Ica");
+        int id = pedir("POST", "/api/habitaciones", token, habitacion(400, distrito)).leer("$.id");
+        publicar(id, true, token);
+        assertTrue(ids("/api/habitaciones/todas", admin).contains(id));
+
+        String ruta = "/api/habitaciones/" + id + "/suspension";
+        assertEquals(200, pedir("PATCH", ruta, admin, "{\"suspendida\":true}").estado());
+        assertEquals(404, pedir("GET", "/api/habitaciones/" + id, null, null).estado());
+        assertEquals(409, publicar(id, true, token).estado());
+
+        assertEquals(200, pedir("PATCH", ruta, admin, "{\"suspendida\":false}").estado());
+        assertEquals(200, publicar(id, true, token).estado());
+
+        Respuesta editada = pedir("PUT", "/api/habitaciones/" + id, admin, habitacion(450, distrito));
+        assertEquals(200, editada.estado());
+        assertEquals("Ana Prueba", editada.leer("$.propietario.nombre"), "editar no debe cambiar al propietario");
+        assertEquals(204, pedir("DELETE", "/api/habitaciones/" + id, admin, null).estado());
+    }
+
+    @Test
+    @DisplayName("Al bloquear una cuenta se cierra su sesión y se ocultan sus anuncios")
+    void bloquearCuenta() throws Exception {
+        String correo = correoNuevo();
+        int usuario = registrar(correo).leer("$.id");
+        Respuesta sesion = login(correo, CLAVE);
+        String token = sesion.leer("$.accessToken");
+        String admin = token(ADMIN);
+        int id = pedir("POST", "/api/habitaciones", token,
+                habitacion(400, distritoId("Puno", "Puno", "Puno"))).leer("$.id");
+        publicar(id, true, token);
+
+        String ruta = "/api/admin/usuarios/" + usuario + "/bloqueo";
+        assertEquals(200, pedir("PATCH", ruta, admin, "{\"bloqueado\":true}").estado());
+        assertEquals(401, pedir("GET", "/api/usuarios/me", token, null).estado());
+        assertEquals(401, refrescar(sesion.leer("$.refreshToken")).estado());
+        assertEquals(403, login(correo, CLAVE).estado());
+        assertFalse(ids("/api/habitaciones?region=Puno").contains(id));
+
+        assertEquals(200, pedir("PATCH", ruta, admin, "{\"bloqueado\":false}").estado());
+        assertEquals(200, login(correo, CLAVE).estado());
+        assertTrue(ids("/api/habitaciones?region=Puno").contains(id));
+
+        int idAdmin = pedir("GET", "/api/usuarios/me", admin, null).leer("$.id");
+        assertEquals(409, pedir("PATCH", "/api/admin/usuarios/" + idAdmin + "/bloqueo", admin,
+                "{\"bloqueado\":true}").estado());
     }
 
     // ---------- Ayudas ----------
