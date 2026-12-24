@@ -7,23 +7,66 @@
   "auth": {
     "type": "bearer",
     "bearer": [
-      { "key": "token", "value": "{{accessToken}}", "type": "string" }
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
     ]
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:8080" },
-    { "key": "accessToken", "value": "" },
-    { "key": "refreshToken", "value": "" },
-    { "key": "refreshAnterior", "value": "" },
-    { "key": "correo", "value": "" },
-    { "key": "clave", "value": "PostmanSegura123!" },
-    { "key": "regionName", "value": "" },
-    { "key": "provinciaName", "value": "" },
-    { "key": "distritoName", "value": "" },
-    { "key": "regionId", "value": "" },
-    { "key": "provinciaId", "value": "" },
-    { "key": "distritoId", "value": "" },
-    { "key": "habitacionId", "value": "" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "refreshToken",
+      "value": ""
+    },
+    {
+      "key": "refreshAnterior",
+      "value": ""
+    },
+    {
+      "key": "correo",
+      "value": ""
+    },
+    {
+      "key": "clave",
+      "value": "PostmanSegura123!"
+    },
+    {
+      "key": "regionName",
+      "value": ""
+    },
+    {
+      "key": "provinciaName",
+      "value": ""
+    },
+    {
+      "key": "distritoName",
+      "value": ""
+    },
+    {
+      "key": "regionId",
+      "value": ""
+    },
+    {
+      "key": "provinciaId",
+      "value": ""
+    },
+    {
+      "key": "distritoId",
+      "value": ""
+    },
+    {
+      "key": "habitacionId",
+      "value": ""
+    }
   ],
   "item": [
     {
@@ -60,234 +103,1056 @@
       ],
       "request": {
         "method": "POST",
-        "auth": { "type": "noauth" },
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Usuario Postman\",\n  \"correo\": \"{{correo}}\",\n  \"clave\": \"{{clave}}\",\n  \"telefono\": \"999888777\"\n}", "options": { "raw": { "language": "json" } } },
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Usuario Postman\",\n  \"correo\": \"{{correo}}\",\n  \"clave\": \"{{clave}}\",\n  \"telefono\": \"999888777\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
         "url": "{{baseUrl}}/api/usuarios"
       }
     },
     {
       "name": "01b - Validación: correo duplicado (409)",
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Correo duplicado responde 409', () => pm.response.to.have.status(409));"] } }],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Correo duplicado responde 409', () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ],
       "request": {
-        "method": "POST", "auth": { "type": "noauth" },
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Usuario repetido\",\n  \"correo\": \"{{correo}}\",\n  \"clave\": \"{{clave}}\",\n  \"telefono\": \"999888777\"\n}", "options": { "raw": { "language": "json" } } },
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Usuario repetido\",\n  \"correo\": \"{{correo}}\",\n  \"clave\": \"{{clave}}\",\n  \"telefono\": \"999888777\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
         "url": "{{baseUrl}}/api/usuarios"
       }
     },
     {
       "name": "02 - Validación: correo y contraseña inválidos (400)",
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Rechaza datos inválidos con 400', () => pm.response.to.have.status(400));", "pm.test('Devuelve detalle de validaciones', () => pm.expect(pm.response.json()).to.have.property('detalles'));"] } }],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Rechaza datos inválidos con 400', () => pm.response.to.have.status(400));",
+              "pm.test('Devuelve detalle de validaciones', () => pm.expect(pm.response.json()).to.have.property('detalles'));"
+            ]
+          }
+        }
+      ],
       "request": {
-        "method": "POST", "auth": { "type": "noauth" },
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"\",\n  \"correo\": \"no-es-correo\",\n  \"clave\": \"123\",\n  \"telefono\": \"abc\"\n}", "options": { "raw": { "language": "json" } } },
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"\",\n  \"correo\": \"no-es-correo\",\n  \"clave\": \"123\",\n  \"telefono\": \"abc\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
         "url": "{{baseUrl}}/api/usuarios"
       }
     },
     {
       "name": "03 - Login con clave incorrecta (401)",
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Credenciales incorrectas responden 401', () => pm.response.to.have.status(401));"] } }],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Credenciales incorrectas responden 401', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ],
       "request": {
-        "method": "POST", "auth": { "type": "noauth" },
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": { "mode": "raw", "raw": "{\n  \"correo\": \"{{correo}}\",\n  \"clave\": \"clave-incorrecta\"\n}", "options": { "raw": { "language": "json" } } },
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"correo\": \"{{correo}}\",\n  \"clave\": \"clave-incorrecta\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
         "url": "{{baseUrl}}/api/auth/login"
       }
     },
     {
       "name": "04 - Login correcto y guardar tokens",
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Login responde 200', () => pm.response.to.have.status(200));", "const cuerpo = pm.response.json();", "pm.test('Devuelve access y refresh token', () => { pm.expect(cuerpo.accessToken).to.be.a('string').and.not.empty; pm.expect(cuerpo.refreshToken).to.be.a('string').and.not.empty; pm.expect(cuerpo.tokenType).to.eql('Bearer'); });", "pm.collectionVariables.set('accessToken', cuerpo.accessToken);", "pm.collectionVariables.set('refreshToken', cuerpo.refreshToken);"] } }],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Login responde 200', () => pm.response.to.have.status(200));",
+              "const cuerpo = pm.response.json();",
+              "pm.test('Devuelve access y refresh token', () => { pm.expect(cuerpo.accessToken).to.be.a('string').and.not.empty; pm.expect(cuerpo.refreshToken).to.be.a('string').and.not.empty; pm.expect(cuerpo.tokenType).to.eql('Bearer'); });",
+              "pm.collectionVariables.set('accessToken', cuerpo.accessToken);",
+              "pm.collectionVariables.set('refreshToken', cuerpo.refreshToken);"
+            ]
+          }
+        }
+      ],
       "request": {
-        "method": "POST", "auth": { "type": "noauth" },
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": { "mode": "raw", "raw": "{\n  \"correo\": \"{{correo}}\",\n  \"clave\": \"{{clave}}\"\n}", "options": { "raw": { "language": "json" } } },
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"correo\": \"{{correo}}\",\n  \"clave\": \"{{clave}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
         "url": "{{baseUrl}}/api/auth/login"
       }
     },
     {
       "name": "05 - Consultar mi perfil con JWT",
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Perfil protegido responde 200', () => pm.response.to.have.status(200));", "pm.test('No expone clave', () => pm.expect(pm.response.json()).not.to.have.property('clave'));"] } }],
-      "request": { "method": "GET", "url": "{{baseUrl}}/api/usuarios/me" }
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Perfil protegido responde 200', () => pm.response.to.have.status(200));",
+              "pm.test('No expone clave', () => pm.expect(pm.response.json()).not.to.have.property('clave'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/usuarios/me"
+      }
     },
     {
       "name": "05b - Actualizar mi perfil sin cambiar clave",
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Perfil actualizado responde 200', () => pm.response.to.have.status(200));", "pm.test('Se actualizó el nombre', () => pm.expect(pm.response.json().nombre).to.eql('Usuario Postman Actualizado'));"] } }],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Perfil actualizado responde 200', () => pm.response.to.have.status(200));",
+              "pm.test('Se actualizó el nombre', () => pm.expect(pm.response.json().nombre).to.eql('Usuario Postman Actualizado'));"
+            ]
+          }
+        }
+      ],
       "request": {
-        "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Usuario Postman Actualizado\",\n  \"correo\": \"{{correo}}\",\n  \"telefono\": \"999777666\"\n}", "options": { "raw": { "language": "json" } } },
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Usuario Postman Actualizado\",\n  \"correo\": \"{{correo}}\",\n  \"telefono\": \"999777666\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
         "url": "{{baseUrl}}/api/usuarios/me"
       }
     },
     {
       "name": "06 - Validación: perfil con correo inválido (400)",
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Perfil inválido responde 400', () => pm.response.to.have.status(400));", "pm.test('Incluye detalle de error', () => pm.expect(pm.response.json()).to.have.property('detalles'));"] } }],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Perfil inválido responde 400', () => pm.response.to.have.status(400));",
+              "pm.test('Incluye detalle de error', () => pm.expect(pm.response.json()).to.have.property('detalles'));"
+            ]
+          }
+        }
+      ],
       "request": {
-        "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Usuario Postman\",\n  \"correo\": \"correo-invalido\",\n  \"telefono\": \"999888777\"\n}", "options": { "raw": { "language": "json" } } },
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Usuario Postman\",\n  \"correo\": \"correo-invalido\",\n  \"telefono\": \"999888777\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
         "url": "{{baseUrl}}/api/usuarios/me"
       }
     },
     {
-      "name": "06b - Validación: nombre de región con símbolos (400)",
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Nombre inválido responde 400', () => pm.response.to.have.status(400));"] } }],
-      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Lima@!\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/ubicaciones/regiones" }
+      "name": "06c - Un propietario no puede ver la lista de usuarios (403)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Ruta de administrador responde 403', () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/admin/usuarios"
+      }
     },
     {
-      "name": "07 - Crear región",
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Región creada (201)', () => pm.response.to.have.status(201));", "const cuerpo = pm.response.json();", "pm.collectionVariables.set('regionId', cuerpo.id);", "pm.test('La región tiene ID', () => pm.expect(cuerpo.id).to.be.a('number'));"] } }],
-      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"{{regionName}}\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/ubicaciones/regiones" }
-    },
-    {
-      "name": "08 - Validación: región duplicada (409)",
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Región duplicada responde 409', () => pm.response.to.have.status(409));"] } }],
-      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"{{regionName}}\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/ubicaciones/regiones" }
+      "name": "07 - Un propietario no puede crear regiones (403)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Crear regiones responde 403', () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"{{regionName}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/ubicaciones/regiones"
+      }
     },
     {
       "name": "09 - Listar regiones (público)",
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Lista pública responde 200', () => pm.response.to.have.status(200));", "pm.test('Respuesta es una lista', () => pm.expect(pm.response.json()).to.be.an('array'));"] } }],
-      "request": { "method": "GET", "url": "{{baseUrl}}/api/ubicaciones/regiones" }
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('La lista responde 200', () => pm.response.to.have.status(200));",
+              "const elegido = pm.response.json().find((x) => x.nombre === 'Lima');",
+              "pm.test('Incluye Lima', () => pm.expect(elegido).to.be.an('object'));",
+              "pm.collectionVariables.set('regionId', elegido.id);",
+              "pm.collectionVariables.set('regionName', elegido.nombre);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/ubicaciones/regiones"
+      }
     },
     {
       "name": "10 - Validación: ID de región cero (400)",
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('ID no positivo responde 400', () => pm.response.to.have.status(400));"] } }],
-      "request": { "method": "GET", "url": "{{baseUrl}}/api/ubicaciones/regiones/0/provincias" }
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('ID no positivo responde 400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/ubicaciones/regiones/0/provincias"
+      }
     },
     {
-      "name": "11 - Crear provincia",
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Provincia creada (201)', () => pm.response.to.have.status(201));", "const cuerpo = pm.response.json();", "pm.collectionVariables.set('provinciaId', cuerpo.id);", "pm.test('Provincia enlazada con la región', () => pm.expect(cuerpo.region.id).to.eql(Number(pm.collectionVariables.get('regionId'))));"] } }],
-      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"{{provinciaName}}\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/ubicaciones/regiones/{{regionId}}/provincias" }
-    },
-    {
-      "name": "12 - Provincia duplicada (409)",
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Provincia duplicada responde 409', () => pm.response.to.have.status(409));"] } }],
-      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"{{provinciaName}}\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/ubicaciones/regiones/{{regionId}}/provincias" }
+      "name": "11 - Un propietario no puede crear provincias (403)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Crear provincias responde 403', () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"{{provinciaName}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/ubicaciones/regiones/{{regionId}}/provincias"
+      }
     },
     {
       "name": "13 - Listar provincias de la región",
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Lista de provincias responde 200', () => pm.response.to.have.status(200));", "pm.test('Respuesta es una lista', () => pm.expect(pm.response.json()).to.be.an('array'));"] } }],
-      "request": { "method": "GET", "url": "{{baseUrl}}/api/ubicaciones/regiones/{{regionId}}/provincias" }
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('La lista responde 200', () => pm.response.to.have.status(200));",
+              "const elegido = pm.response.json().find((x) => x.nombre === 'Lima');",
+              "pm.test('Incluye Lima', () => pm.expect(elegido).to.be.an('object'));",
+              "pm.collectionVariables.set('provinciaId', elegido.id);",
+              "pm.collectionVariables.set('provinciaName', elegido.nombre);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/ubicaciones/regiones/{{regionId}}/provincias"
+      }
     },
     {
       "name": "14 - Validación: ID de provincia cero (400)",
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('ID no positivo responde 400', () => pm.response.to.have.status(400));"] } }],
-      "request": { "method": "GET", "url": "{{baseUrl}}/api/ubicaciones/provincias/0/distritos" }
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('ID no positivo responde 400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/ubicaciones/provincias/0/distritos"
+      }
     },
     {
-      "name": "15 - Crear distrito",
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Distrito creado (201)', () => pm.response.to.have.status(201));", "const cuerpo = pm.response.json();", "pm.collectionVariables.set('distritoId', cuerpo.id);", "pm.test('Distrito enlazado con la provincia', () => pm.expect(cuerpo.provincia.id).to.eql(Number(pm.collectionVariables.get('provinciaId'))));"] } }],
-      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"{{distritoName}}\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/ubicaciones/provincias/{{provinciaId}}/distritos" }
-    },
-    {
-      "name": "16 - Distrito duplicado (409)",
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Distrito duplicado responde 409', () => pm.response.to.have.status(409));"] } }],
-      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"{{distritoName}}\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/ubicaciones/provincias/{{provinciaId}}/distritos" }
+      "name": "15 - Un propietario no puede crear distritos (403)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Crear distritos responde 403', () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"{{distritoName}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/ubicaciones/provincias/{{provinciaId}}/distritos"
+      }
     },
     {
       "name": "17 - Listar distritos de la provincia",
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Lista de distritos responde 200', () => pm.response.to.have.status(200));", "pm.test('Respuesta es una lista', () => pm.expect(pm.response.json()).to.be.an('array'));"] } }],
-      "request": { "method": "GET", "url": "{{baseUrl}}/api/ubicaciones/provincias/{{provinciaId}}/distritos" }
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('La lista responde 200', () => pm.response.to.have.status(200));",
+              "const elegido = pm.response.json().find((x) => x.nombre === 'Miraflores');",
+              "pm.test('Incluye Miraflores', () => pm.expect(elegido).to.be.an('object'));",
+              "pm.collectionVariables.set('distritoId', elegido.id);",
+              "pm.collectionVariables.set('distritoName', elegido.nombre);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/ubicaciones/provincias/{{provinciaId}}/distritos"
+      }
     },
     {
       "name": "18 - Validación: precio cero al crear habitación (400)",
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Precio inválido responde 400', () => pm.response.to.have.status(400));", "pm.test('Devuelve errores por campo', () => pm.expect(pm.response.json()).to.have.property('detalles'));"] } }],
-      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"titulo\": \"Cuarto inválido\",\n  \"descripcion\": \"Prueba de validación\",\n  \"precioMensual\": 0,\n  \"distritoId\": {{distritoId}},\n  \"telefonoContacto\": \"999888777\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/habitaciones" }
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Precio inválido responde 400', () => pm.response.to.have.status(400));",
+              "pm.test('Devuelve errores por campo', () => pm.expect(pm.response.json()).to.have.property('detalles'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Cuarto inválido\",\n  \"descripcion\": \"Prueba de validación\",\n  \"precioMensual\": 0,\n  \"distritoId\": {{distritoId}},\n  \"telefonoContacto\": \"999888777\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/habitaciones"
+      }
     },
     {
       "name": "18b - Validación: título, teléfono, camas y URL (400)",
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Campos de habitación inválidos responden 400', () => pm.response.to.have.status(400));", "const errors = pm.response.json().detalles;", "pm.test('Se informan los campos inválidos', () => { pm.expect(errors).to.have.property('titulo'); pm.expect(errors).to.have.property('telefonoContacto'); pm.expect(errors).to.have.property('cantidadCamas'); pm.expect(errors).to.have.property('urlImagen'); });"] } }],
-      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"titulo\": \"\",\n  \"descripcion\": \"Prueba de validaciones\",\n  \"precioMensual\": 800,\n  \"distritoId\": {{distritoId}},\n  \"telefonoContacto\": \"telefono-invalido\",\n  \"cantidadCamas\": 30,\n  \"urlImagen\": \"ftp://imagen-invalida\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/habitaciones" }
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Campos de habitación inválidos responden 400', () => pm.response.to.have.status(400));",
+              "const errors = pm.response.json().detalles;",
+              "pm.test('Se informan los campos inválidos', () => { pm.expect(errors).to.have.property('titulo'); pm.expect(errors).to.have.property('telefonoContacto'); pm.expect(errors).to.have.property('cantidadCamas'); pm.expect(errors).to.have.property('urlImagen'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"\",\n  \"descripcion\": \"Prueba de validaciones\",\n  \"precioMensual\": 800,\n  \"distritoId\": {{distritoId}},\n  \"telefonoContacto\": \"telefono-invalido\",\n  \"cantidadCamas\": 30,\n  \"urlImagen\": \"ftp://imagen-invalida\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/habitaciones"
+      }
     },
     {
       "name": "19 - Sin token no se puede crear habitación (401)",
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Ruta privada sin token responde 401', () => pm.response.to.have.status(401));"] } }],
-      "request": { "method": "POST", "auth": { "type": "noauth" }, "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"titulo\": \"Prueba sin token\",\n  \"descripcion\": \"Debe rechazarse\",\n  \"precioMensual\": 700,\n  \"distritoId\": {{distritoId}},\n  \"telefonoContacto\": \"999888777\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/habitaciones" }
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Ruta privada sin token responde 401', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Prueba sin token\",\n  \"descripcion\": \"Debe rechazarse\",\n  \"precioMensual\": 700,\n  \"distritoId\": {{distritoId}},\n  \"telefonoContacto\": \"999888777\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/habitaciones"
+      }
     },
     {
       "name": "20 - Crear habitación en borrador",
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Habitación creada (201)', () => pm.response.to.have.status(201));", "const cuerpo = pm.response.json();", "pm.collectionVariables.set('habitacionId', cuerpo.id);", "pm.test('Empieza sin publicar', () => pm.expect(cuerpo.publicada).to.eql(false));", "pm.test('Tiene distrito y propietario', () => { pm.expect(cuerpo.distrito.id).to.eql(Number(pm.collectionVariables.get('distritoId'))); pm.expect(cuerpo.propietario).to.not.have.property('correo'); });"] } }],
-      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"titulo\": \"Habitación de prueba Postman\",\n  \"descripcion\": \"Cuarto amoblado para probar la API.\",\n  \"precioMensual\": 850.00,\n  \"distritoId\": {{distritoId}},\n  \"direccion\": \"Av. Ejemplo 123\",\n  \"telefonoContacto\": \"999888777\",\n  \"cantidadCamas\": 1,\n  \"urlImagen\": \"https://example.com/habitacion.jpg\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/habitaciones" }
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Habitación creada (201)', () => pm.response.to.have.status(201));",
+              "const cuerpo = pm.response.json();",
+              "pm.collectionVariables.set('habitacionId', cuerpo.id);",
+              "pm.test('Empieza sin publicar', () => pm.expect(cuerpo.publicada).to.eql(false));",
+              "pm.test('Tiene distrito y propietario', () => { pm.expect(cuerpo.distrito.id).to.eql(Number(pm.collectionVariables.get('distritoId'))); pm.expect(cuerpo.propietario).to.not.have.property('correo'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Habitación de prueba Postman\",\n  \"descripcion\": \"Cuarto amoblado para probar la API.\",\n  \"precioMensual\": 850.00,\n  \"distritoId\": {{distritoId}},\n  \"direccion\": \"Av. Ejemplo 123\",\n  \"telefonoContacto\": \"999888777\",\n  \"cantidadCamas\": 1,\n  \"urlImagen\": \"https://example.com/habitacion.jpg\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/habitaciones"
+      }
     },
     {
       "name": "21 - Listar mis habitaciones",
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Mis habitaciones responde 200', () => pm.response.to.have.status(200));", "const items = pm.response.json();", "pm.test('La lista incluye la habitación creada', () => pm.expect(items.some(x => x.id === Number(pm.collectionVariables.get('habitacionId')))).to.eql(true));"] } }],
-      "request": { "method": "GET", "url": "{{baseUrl}}/api/habitaciones/mias" }
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Mis habitaciones responde 200', () => pm.response.to.have.status(200));",
+              "const items = pm.response.json();",
+              "pm.test('La lista incluye la habitación creada', () => pm.expect(items.some(x => x.id === Number(pm.collectionVariables.get('habitacionId')))).to.eql(true));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/habitaciones/mias"
+      }
     },
     {
       "name": "22 - Habitación en borrador no aparece en búsqueda",
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Búsqueda pública responde 200', () => pm.response.to.have.status(200));", "pm.test('No incluye el borrador', () => pm.expect(pm.response.json().some(x => x.id === Number(pm.collectionVariables.get('habitacionId')))).to.eql(false));"] } }],
-      "request": { "method": "GET", "url": "{{baseUrl}}/api/habitaciones?region={{regionName}}&provincia={{provinciaName}}&distrito={{distritoName}}" }
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Búsqueda pública responde 200', () => pm.response.to.have.status(200));",
+              "pm.test('No incluye el borrador', () => pm.expect(pm.response.json().some(x => x.id === Number(pm.collectionVariables.get('habitacionId')))).to.eql(false));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/habitaciones?region={{regionName}}&provincia={{provinciaName}}&distrito={{distritoName}}"
+      }
     },
     {
       "name": "23 - Publicar habitación",
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Publicación responde 200', () => pm.response.to.have.status(200));", "pm.test('Queda publicada', () => pm.expect(pm.response.json().publicada).to.eql(true));"] } }],
-      "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"publicada\": true\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/habitaciones/{{habitacionId}}/publicacion" }
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Publicación responde 200', () => pm.response.to.have.status(200));",
+              "pm.test('Queda publicada', () => pm.expect(pm.response.json().publicada).to.eql(true));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"publicada\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/habitaciones/{{habitacionId}}/publicacion"
+      }
     },
     {
       "name": "24 - Validación: publicación nula (400)",
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('publicada nula responde 400', () => pm.response.to.have.status(400));"] } }],
-      "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"publicada\": null\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/habitaciones/{{habitacionId}}/publicacion" }
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('publicada nula responde 400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"publicada\": null\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/habitaciones/{{habitacionId}}/publicacion"
+      }
     },
     {
       "name": "25 - Buscar habitación publicada por ubicación",
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Búsqueda por ubicación responde 200', () => pm.response.to.have.status(200));", "pm.test('Encuentra la habitación publicada', () => pm.expect(pm.response.json().some(x => x.id === Number(pm.collectionVariables.get('habitacionId')))).to.eql(true));"] } }],
-      "request": { "method": "GET", "url": "{{baseUrl}}/api/habitaciones?region={{regionName}}&provincia={{provinciaName}}&distrito={{distritoName}}" }
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Búsqueda por ubicación responde 200', () => pm.response.to.have.status(200));",
+              "pm.test('Encuentra la habitación publicada', () => pm.expect(pm.response.json().some(x => x.id === Number(pm.collectionVariables.get('habitacionId')))).to.eql(true));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/habitaciones?region={{regionName}}&provincia={{provinciaName}}&distrito={{distritoName}}"
+      }
     },
     {
       "name": "26 - Obtener detalle público de habitación",
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Detalle público responde 200', () => pm.response.to.have.status(200));", "pm.test('ID coincide', () => pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get('habitacionId'))));"] } }],
-      "request": { "method": "GET", "url": "{{baseUrl}}/api/habitaciones/{{habitacionId}}" }
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Detalle público responde 200', () => pm.response.to.have.status(200));",
+              "pm.test('ID coincide', () => pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get('habitacionId'))));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/habitaciones/{{habitacionId}}"
+      }
     },
     {
       "name": "27 - Actualizar habitación propia",
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Actualización propia responde 200', () => pm.response.to.have.status(200));", "pm.test('Se actualizó el título', () => pm.expect(pm.response.json().titulo).to.eql('Habitación actualizada Postman'));"] } }],
-      "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"titulo\": \"Habitación actualizada Postman\",\n  \"descripcion\": \"Descripción actualizada de prueba.\",\n  \"precioMensual\": 900.00,\n  \"distritoId\": {{distritoId}},\n  \"direccion\": \"Av. Ejemplo 123\",\n  \"telefonoContacto\": \"999888777\",\n  \"cantidadCamas\": 1,\n  \"urlImagen\": \"https://example.com/habitacion.jpg\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/habitaciones/{{habitacionId}}" }
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Actualización propia responde 200', () => pm.response.to.have.status(200));",
+              "pm.test('Se actualizó el título', () => pm.expect(pm.response.json().titulo).to.eql('Habitación actualizada Postman'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Habitación actualizada Postman\",\n  \"descripcion\": \"Descripción actualizada de prueba.\",\n  \"precioMensual\": 900.00,\n  \"distritoId\": {{distritoId}},\n  \"direccion\": \"Av. Ejemplo 123\",\n  \"telefonoContacto\": \"999888777\",\n  \"cantidadCamas\": 1,\n  \"urlImagen\": \"https://example.com/habitacion.jpg\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/habitaciones/{{habitacionId}}"
+      }
     },
     {
       "name": "27b - Retirar publicación",
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Retirar publicación responde 200', () => pm.response.to.have.status(200));", "pm.test('Queda como borrador', () => pm.expect(pm.response.json().publicada).to.eql(false));"] } }],
-      "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"publicada\": false\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/habitaciones/{{habitacionId}}/publicacion" }
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Retirar publicación responde 200', () => pm.response.to.have.status(200));",
+              "pm.test('Queda como borrador', () => pm.expect(pm.response.json().publicada).to.eql(false));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"publicada\": false\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/habitaciones/{{habitacionId}}/publicacion"
+      }
     },
     {
       "name": "27c - Borrador retirado no aparece en búsqueda",
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Búsqueda responde 200', () => pm.response.to.have.status(200));", "pm.test('No encuentra el borrador', () => pm.expect(pm.response.json().some(x => x.id === Number(pm.collectionVariables.get('habitacionId')))).to.eql(false));"] } }],
-      "request": { "method": "GET", "url": "{{baseUrl}}/api/habitaciones?region={{regionName}}&provincia={{provinciaName}}&distrito={{distritoName}}" }
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Búsqueda responde 200', () => pm.response.to.have.status(200));",
+              "pm.test('No encuentra el borrador', () => pm.expect(pm.response.json().some(x => x.id === Number(pm.collectionVariables.get('habitacionId')))).to.eql(false));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/habitaciones?region={{regionName}}&provincia={{provinciaName}}&distrito={{distritoName}}"
+      }
     },
     {
       "name": "27d - Volver a publicar antes de borrar",
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Volver a publicar responde 200', () => pm.response.to.have.status(200));", "pm.test('Queda publicada', () => pm.expect(pm.response.json().publicada).to.eql(true));"] } }],
-      "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"publicada\": true\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/habitaciones/{{habitacionId}}/publicacion" }
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Volver a publicar responde 200', () => pm.response.to.have.status(200));",
+              "pm.test('Queda publicada', () => pm.expect(pm.response.json().publicada).to.eql(true));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"publicada\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/habitaciones/{{habitacionId}}/publicacion"
+      }
     },
     {
       "name": "27e - Eliminar habitación propia",
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Eliminar propia responde 204', () => pm.response.to.have.status(204));"] } }],
-      "request": { "method": "DELETE", "url": "{{baseUrl}}/api/habitaciones/{{habitacionId}}" }
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Eliminar propia responde 204', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/habitaciones/{{habitacionId}}"
+      }
     },
     {
       "name": "27f - Habitación eliminada ya no está disponible (404)",
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Detalle eliminado responde 404', () => pm.response.to.have.status(404));"] } }],
-      "request": { "method": "GET", "url": "{{baseUrl}}/api/habitaciones/{{habitacionId}}" }
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Detalle eliminado responde 404', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/habitaciones/{{habitacionId}}"
+      }
     },
     {
       "name": "28 - Renovar tokens y rotar refresh token",
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Renovación responde 200', () => pm.response.to.have.status(200));", "const viejo = pm.collectionVariables.get('refreshToken');", "const cuerpo = pm.response.json();", "pm.test('Entrega tokens nuevos', () => { pm.expect(cuerpo.accessToken).to.be.a('string').and.not.empty; pm.expect(cuerpo.refreshToken).to.be.a('string').and.not.empty; pm.expect(cuerpo.refreshToken).not.to.eql(viejo); });", "pm.collectionVariables.set('refreshAnterior', viejo);", "pm.collectionVariables.set('accessToken', cuerpo.accessToken);", "pm.collectionVariables.set('refreshToken', cuerpo.refreshToken);"] } }],
-      "request": { "method": "POST", "auth": { "type": "noauth" }, "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/auth/refresh" }
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Renovación responde 200', () => pm.response.to.have.status(200));",
+              "const viejo = pm.collectionVariables.get('refreshToken');",
+              "const cuerpo = pm.response.json();",
+              "pm.test('Entrega tokens nuevos', () => { pm.expect(cuerpo.accessToken).to.be.a('string').and.not.empty; pm.expect(cuerpo.refreshToken).to.be.a('string').and.not.empty; pm.expect(cuerpo.refreshToken).not.to.eql(viejo); });",
+              "pm.collectionVariables.set('refreshAnterior', viejo);",
+              "pm.collectionVariables.set('accessToken', cuerpo.accessToken);",
+              "pm.collectionVariables.set('refreshToken', cuerpo.refreshToken);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/auth/refresh"
+      }
     },
     {
       "name": "29 - Reutilizar refresh token viejo (401)",
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Refresh token ya rotado responde 401', () => pm.response.to.have.status(401));"] } }],
-      "request": { "method": "POST", "auth": { "type": "noauth" }, "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"refreshToken\": \"{{refreshAnterior}}\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/auth/refresh" }
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Refresh token ya rotado responde 401', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"refreshToken\": \"{{refreshAnterior}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/auth/refresh"
+      }
     },
     {
       "name": "30 - Cerrar sesión (revocar refresh token)",
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Logout responde 204', () => pm.response.to.have.status(204));"] } }],
-      "request": { "method": "POST", "url": "{{baseUrl}}/api/auth/logout" }
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Logout responde 204', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/logout"
+      }
     },
     {
       "name": "31 - Refresh después del logout (401)",
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Refresh revocado responde 401', () => pm.response.to.have.status(401));"] } }],
-      "request": { "method": "POST", "auth": { "type": "noauth" }, "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/auth/refresh" }
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Refresh revocado responde 401', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/auth/refresh"
+      }
     }
   ]
 }

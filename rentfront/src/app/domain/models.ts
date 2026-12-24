@@ -18,6 +18,7 @@ export interface Distrito {
 export interface Propietario {
   id: number;
   nombre: string;
+  
 }
 
 export type TipoAlquiler = 'CUARTO' | 'DEPARTAMENTO' | 'MINIDEPARTAMENTO' | 'CASA';

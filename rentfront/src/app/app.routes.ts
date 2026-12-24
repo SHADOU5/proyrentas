@@ -5,7 +5,10 @@ import { authGuard } from './infrastructure/auth/auth.guard';
 export const routes: Routes = [
   { path: '', title: 'Rentas · Buscar', loadComponent: () => import('./presentation/features/habitaciones/buscar').then((m) => m.Buscar) },
   { path: 'habitaciones/:id', title: 'Rentas · Alquiler', loadComponent: () => import('./presentation/features/habitaciones/detalle').then((m) => m.Detalle) },
+  { path: 'login-administrador', redirectTo: 'login', pathMatch: 'full' },
   { path: 'login', title: 'Rentas · Iniciar sesión', loadComponent: () => import('./presentation/features/auth/login').then((m) => m.Login) },
+  { path: 'terminos', title: 'Rentas · Términos', loadComponent: () => import('./presentation/features/auth/legal').then((m) => m.Terminos) },
+  { path: 'privacidad', title: 'Rentas · Privacidad', loadComponent: () => import('./presentation/features/auth/legal').then((m) => m.Privacidad) },
   { path: 'registro', title: 'Rentas · Registro', loadComponent: () => import('./presentation/features/auth/registro').then((m) => m.Registro) },
   {
     path: '',
