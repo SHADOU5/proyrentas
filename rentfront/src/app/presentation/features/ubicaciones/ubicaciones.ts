@@ -1,9 +1,9 @@
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Observable } from 'rxjs';
-import { UbicacionService } from '../core/ubicacion.service';
-import { mensajeDeError } from '../core/errores';
-import { SeleccionUbicacion, SelectorUbicacion } from '../shared/selector-ubicacion';
+import { UbicacionesUseCases } from '../../../application/use-cases/ubicaciones.use-cases';
+import { mensajeDeError } from '../../shared/errores';
+import { SeleccionUbicacion, SelectorUbicacion } from '../../shared/components/selector-ubicacion';
 
 @Component({
   selector: 'app-ubicaciones',
@@ -44,7 +44,7 @@ import { SeleccionUbicacion, SelectorUbicacion } from '../shared/selector-ubicac
   `,
 })
 export class Ubicaciones {
-  private readonly servicio = inject(UbicacionService);
+  private readonly servicio = inject(UbicacionesUseCases);
   private readonly selector = viewChild.required(SelectorUbicacion);
 
   protected readonly seleccion = signal<SeleccionUbicacion>({ region: null, provincia: null, distrito: null });

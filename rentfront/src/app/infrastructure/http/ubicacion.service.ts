@@ -1,8 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { API_URL } from './api.config';
-import { Distrito, Provincia, Region } from './models';
+import { API_URL } from '../config/api.config';
+import { Distrito, Provincia, Region } from '../../domain/models';
 
 @Injectable({ providedIn: 'root' })
 export class UbicacionService {

@@ -1,9 +1,9 @@
 import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { Habitacion } from '../core/models';
-import { HabitacionService } from '../core/habitacion.service';
-import { mensajeDeError } from '../core/errores';
+import { Habitacion } from '../../../domain/models';
+import { HabitacionesUseCases } from '../../../application/use-cases/habitaciones.use-cases';
+import { mensajeDeError } from '../../shared/errores';
 
 @Component({
   selector: 'app-detalle',
@@ -43,7 +43,7 @@ import { mensajeDeError } from '../core/errores';
   `,
 })
 export class Detalle implements OnInit {
-  private readonly servicio = inject(HabitacionService);
+  private readonly servicio = inject(HabitacionesUseCases);
   /** Viene del parámetro :id de la ruta. */
   readonly id = input.required<string>();
 

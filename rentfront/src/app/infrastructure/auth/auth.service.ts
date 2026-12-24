@@ -3,8 +3,8 @@ import { Injectable, PLATFORM_ID, computed, inject, signal } from '@angular/core
 import { isPlatformBrowser } from '@angular/common';
 import { Router } from '@angular/router';
 import { Observable, catchError, finalize, of, shareReplay, tap, throwError } from 'rxjs';
-import { API_URL } from './api.config';
-import { ActualizarUsuarioRequest, RegistroRequest, TokenResponse, Usuario } from './models';
+import { API_URL } from '../config/api.config';
+import { ActualizarUsuarioRequest, RegistroRequest, TokenResponse, Usuario } from '../../domain/models';
 
 const CLAVE_ACCESS = 'rentas.accessToken';
 const CLAVE_REFRESH = 'rentas.refreshToken';

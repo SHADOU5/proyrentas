@@ -1,7 +1,7 @@
 import { Component, input } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { Habitacion } from '../core/models';
+import { Habitacion } from '../../../domain/models';
 
 @Component({
   selector: 'app-tarjeta-habitacion',

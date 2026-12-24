@@ -1,13 +1,13 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { AuthService } from './core/auth.service';
+import { AuthUseCases } from './application/use-cases/auth.use-cases';
 
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
   template: `
     <header class="barra">
-      <a routerLink="/" class="marca">🏠 Rentas</a>
+      <a routerLink="/" class="marca">Rentas de Alquiler de Cuarto</a>
       <nav>
         <a routerLink="/" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }">Buscar</a>
         @if (auth.autenticado()) {
@@ -27,5 +27,5 @@ import { AuthService } from './core/auth.service';
   `,
 })
 export class App {
-  protected readonly auth = inject(AuthService);
+  protected readonly auth = inject(AuthUseCases);
 }

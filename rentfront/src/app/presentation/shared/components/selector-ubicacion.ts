@@ -1,6 +1,6 @@
 import { Component, OnInit, inject, input, output, signal } from '@angular/core';
-import { Distrito, Provincia, Region } from '../core/models';
-import { UbicacionService } from '../core/ubicacion.service';
+import { Distrito, Provincia, Region } from '../../../domain/models';
+import { UbicacionesUseCases } from '../../../application/use-cases/ubicaciones.use-cases';
 
 export interface SeleccionUbicacion {
   region: Region | null;
@@ -46,7 +46,7 @@ export interface SeleccionUbicacion {
   host: { class: 'selector-ubicacion' },
 })
 export class SelectorUbicacion implements OnInit {
-  private readonly ubicaciones = inject(UbicacionService);
+  private readonly ubicaciones = inject(UbicacionesUseCases);
 
   /** Distrito ya elegido (por ejemplo, al editar una habitación). */
   readonly inicial = input<Distrito | null>(null);

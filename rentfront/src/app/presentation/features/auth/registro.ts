@@ -1,8 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { AuthService } from '../core/auth.service';
-import { mensajeDeError } from '../core/errores';
+import { AuthUseCases } from '../../../application/use-cases/auth.use-cases';
+import { mensajeDeError } from '../../shared/errores';
 
 export const PATRON_TELEFONO = /^[+0-9() .-]{7,30}$/;
 
@@ -33,7 +33,7 @@ export const PATRON_TELEFONO = /^[+0-9() .-]{7,30}$/;
   `,
 })
 export class Registro {
-  private readonly auth = inject(AuthService);
+  private readonly auth = inject(AuthUseCases);
   private readonly router = inject(Router);
 
   protected readonly form = inject(FormBuilder).nonNullable.group({

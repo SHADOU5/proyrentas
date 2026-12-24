@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ApiError } from './models';
+import { ApiError } from '../../domain/models';
 
 /** Convierte un error HTTP del backend en un texto legible para el usuario. */
 export function mensajeDeError(error: unknown): string {
