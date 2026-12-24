@@ -8,6 +8,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Instant;
@@ -36,6 +37,12 @@ public class ApiExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiError> manejarJsonInvalido() {
         return respuesta(HttpStatus.BAD_REQUEST, "El cuerpo JSON está vacío o tiene un formato incorrecto", Map.of());
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ApiError> manejarTipoInvalido(MethodArgumentTypeMismatchException exception) {
+        return respuesta(HttpStatus.BAD_REQUEST, "Hay parámetros inválidos",
+                Map.of(exception.getName(), "tiene un formato incorrecto"));
     }
 
     @ExceptionHandler(ResponseStatusException.class)

@@ -6,3 +6,4 @@ target/
 application*.properties
 application*.yml
 rentas/.maven-cache/
+rentas/secretos.properties

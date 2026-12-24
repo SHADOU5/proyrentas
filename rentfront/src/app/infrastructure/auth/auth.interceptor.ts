@@ -28,12 +28,13 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         return throwError(() => error);
       }
       return auth.renovar().pipe(
-        switchMap((tokens) => next(conToken(req, tokens.accessToken))),
+        // Solo se cierra la sesión si falla la renovación, no si falla la petición repetida.
         catchError(() => {
           auth.limpiarSesion();
           router.navigate(['/login'], { queryParams: { volver: router.url } });
           return throwError(() => error);
         }),
+        switchMap((tokens) => next(conToken(req, tokens.accessToken))),
       );
     }),
   );
