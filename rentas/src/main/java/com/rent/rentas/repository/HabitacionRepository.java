@@ -13,6 +13,8 @@ public interface HabitacionRepository extends JpaRepository<Habitacion, Long> {
     @Query("""
             select h from Habitacion h
             where h.publicada = true
+              and (h.suspendida is null or h.suspendida = false)
+              and (h.propietario.bloqueado is null or h.propietario.bloqueado = false)
               and (:region is null or lower(h.distrito.provincia.region.nombre) = lower(:region))
               and (:provincia is null or lower(h.distrito.provincia.nombre) = lower(:provincia))
               and (:distrito is null or lower(h.distrito.nombre) = lower(:distrito))
@@ -25,6 +27,8 @@ public interface HabitacionRepository extends JpaRepository<Habitacion, Long> {
     );
 
     List<Habitacion> findByPropietario_CorreoIgnoreCaseOrderByFechaCreacionDesc(String correo);
+
+    List<Habitacion> findAllByOrderByFechaCreacionDesc();
 
     Optional<Habitacion> findByIdAndPropietario_CorreoIgnoreCase(Long id, String correo);
 }

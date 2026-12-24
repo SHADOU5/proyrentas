@@ -1,9 +1,11 @@
 import { Component, OnDestroy, OnInit, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { concat, concatMap, tap } from 'rxjs';
+import { concat, concatMap, switchMap, tap } from 'rxjs';
 import { Distrito, HabitacionRequest, TIPOS, TipoAlquiler } from '../../../domain/models';
 import { HabitacionesUseCases } from '../../../application/use-cases/habitaciones.use-cases';
+import { AdminUseCases } from '../../../application/use-cases/admin.use-cases';
+import { AuthUseCases } from '../../../application/use-cases/auth.use-cases';
 import { mensajeDeError } from '../../shared/errores';
 import { reducirFoto } from '../../shared/fotos';
 import { SeleccionUbicacion, SelectorUbicacion } from '../../shared/components/selector-ubicacion';
@@ -21,7 +23,7 @@ interface FotoNueva {
   selector: 'app-habitacion-form',
   imports: [ReactiveFormsModule, RouterLink, SelectorUbicacion],
   template: `
-    <a routerLink="/mis-habitaciones" class="volver">← Mis habitaciones</a>
+    <a [routerLink]="salida()" class="volver">← {{ auth.esAdmin() ? 'Administración' : 'Mis alquileres' }}</a>
     <section class="panel">
       <h1>{{ id() ? 'Editar alquiler' : 'Nuevo alquiler' }}</h1>
       @if (cargando()) {
@@ -86,7 +88,7 @@ interface FotoNueva {
             {{ enviando() ? 'Guardando…' : 'Guardar' }}
           </button>
           @if (!id()) {
-            <p class="nota">Se guarda como borrador. Publícalo desde «Mis habitaciones».</p>
+            <p class="nota">Se guarda como borrador. Publícalo desde «Mis alquileres».</p>
           }
         </form>
       }
@@ -95,7 +97,10 @@ interface FotoNueva {
 })
 export class HabitacionForm implements OnInit, OnDestroy {
   protected readonly servicio = inject(HabitacionesUseCases);
+  protected readonly auth = inject(AuthUseCases);
+  private readonly admin = inject(AdminUseCases);
   private readonly router = inject(Router);
+  protected readonly salida = () => (this.auth.esAdmin() ? '/admin' : '/mis-habitaciones');
 
   /** Viene de la ruta /mis-habitaciones/:id/editar; vacío al crear. */
   readonly id = input<string>();
@@ -131,7 +136,9 @@ export class HabitacionForm implements OnInit, OnDestroy {
     this.idGuardado = id;
     this.cargando.set(true);
     // GET /habitaciones/{id} solo devuelve publicadas, así que buscamos en las propias.
-    this.servicio.mias().subscribe({
+    this.auth.cargarPerfil().pipe(
+      switchMap(() => (this.auth.esAdmin() ? this.admin.anuncios() : this.servicio.mias())),
+    ).subscribe({
       next: (lista) => {
         const h = lista.find((x) => x.id === id);
         if (!h) {
@@ -217,7 +224,7 @@ export class HabitacionForm implements OnInit, OnDestroy {
         concatMap((h) => this.guardarFotos(h.id)),
       )
       .subscribe({
-        complete: () => this.router.navigateByUrl('/mis-habitaciones'),
+        complete: () => this.router.navigateByUrl(this.salida()),
         error: (e) => {
           this.error.set(mensajeDeError(e));
           this.enviando.set(false);

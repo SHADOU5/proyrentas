@@ -45,6 +45,7 @@ export interface Habitacion {
   /** Nombres de los archivos de foto guardados en el backend. */
   fotos: string[];
   publicada: boolean;
+  suspendida: boolean;
   fechaCreacion: string;
 }
 
@@ -66,6 +67,8 @@ export interface Usuario {
   correo: string;
   telefono: string | null;
   fechaRegistro: string;
+  rol: 'PROPIETARIO' | 'ADMIN';
+  bloqueado: boolean;
 }
 
 export interface RegistroRequest {

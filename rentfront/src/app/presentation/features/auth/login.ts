@@ -47,7 +47,8 @@ export class Login {
     this.enviando.set(true);
     this.error.set(null);
     this.auth.login(correo, clave).subscribe({
-      next: () => this.router.navigateByUrl(this.volver() || '/mis-habitaciones'),
+      next: (u) =>
+        this.router.navigateByUrl(this.volver() || (u?.rol === 'ADMIN' ? '/admin' : '/mis-habitaciones')),
       error: (e) => {
         this.error.set(mensajeDeError(e));
         this.enviando.set(false);

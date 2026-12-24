@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { Router } from '@angular/router';
-import { Observable, catchError, finalize, of, shareReplay, tap, throwError } from 'rxjs';
+import { Observable, catchError, finalize, of, shareReplay, switchMap, tap, throwError } from 'rxjs';
 import { API_URL } from '../config/api.config';
 import { ActualizarUsuarioRequest, RegistroRequest, TokenResponse, Usuario } from '../../domain/models';
 
@@ -21,6 +21,7 @@ export class AuthService {
 
   readonly usuario = signal<Usuario | null>(null);
   readonly autenticado = computed(() => this.accessToken() !== null);
+  readonly esAdmin = computed(() => this.usuario()?.rol === 'ADMIN');
 
   constructor() {
     if (this.autenticado()) {
@@ -36,13 +37,14 @@ export class AuthService {
     return this.http.post<Usuario>(`${API_URL}/usuarios`, datos);
   }
 
-  login(correo: string, clave: string): Observable<TokenResponse> {
+  /** Inicia sesión y devuelve el perfil, para saber si es administrador. */
+  login(correo: string, clave: string): Observable<Usuario | null> {
     return this.http
       .post<TokenResponse>(`${API_URL}/auth/login`, { correo, clave })
-      .pipe(tap((tokens) => {
-        this.guardar(tokens);
-        this.cargarPerfil().subscribe();
-      }));
+      .pipe(
+        tap((tokens) => this.guardar(tokens)),
+        switchMap(() => this.cargarPerfil()),
+      );
   }
 
   /** Pide tokens nuevos. Si ya hay una renovación en curso, reutiliza la misma petición. */

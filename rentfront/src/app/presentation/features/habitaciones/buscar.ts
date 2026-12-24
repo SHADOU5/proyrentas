@@ -11,7 +11,7 @@ import { TarjetaHabitacion } from '../../shared/components/tarjeta-habitacion';
   imports: [SelectorUbicacion, TarjetaHabitacion],
   template: `
     <section class="portada">
-      <h1>Encuentra una habitación en alquiler</h1>
+      <h1>Encuentra tu próximo alquiler</h1>
       <p>Elige la región, la provincia y el distrito para ver los alquileres disponibles.</p>
       <form class="filtros" (submit)="$event.preventDefault(); buscar()">
         <app-selector-ubicacion (cambio)="cambiarFiltros($event)" />
@@ -25,13 +25,13 @@ import { TarjetaHabitacion } from '../../shared/components/tarjeta-habitacion';
       <p class="estado">Buscando…</p>
     } @else if (habitaciones().length === 0) {
       <div class="vacio">
-        <h2>No hay habitaciones publicadas {{ lugar() }}</h2>
+        <h2>No hay alquileres publicados {{ lugar() }}</h2>
         <p>Prueba con otro distrito, o elige «Todas» en la región para ver todo el Perú.</p>
       </div>
     } @else {
       <h2>
         {{ habitaciones().length }}
-        {{ habitaciones().length === 1 ? 'habitación disponible' : 'habitaciones disponibles' }} {{ lugar() }}
+        {{ habitaciones().length === 1 ? 'alquiler disponible' : 'alquileres disponibles' }} {{ lugar() }}
       </h2>
       <div class="grilla">
         @for (h of habitaciones(); track h.id) {

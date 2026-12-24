@@ -10,8 +10,8 @@ import { TarjetaHabitacion } from '../../shared/components/tarjeta-habitacion';
   imports: [RouterLink, TarjetaHabitacion],
   template: `
     <div class="encabezado">
-      <h1>Mis habitaciones</h1>
-      <a class="boton" routerLink="/mis-habitaciones/nueva">+ Nueva habitación</a>
+      <h1>Mis alquileres</h1>
+      <a class="boton" routerLink="/mis-habitaciones/nueva">+ Nuevo alquiler</a>
     </div>
     @if (error()) {
       <p class="alerta error">{{ error() }}</p>
@@ -19,18 +19,23 @@ import { TarjetaHabitacion } from '../../shared/components/tarjeta-habitacion';
     @if (cargando()) {
       <p class="estado">Cargando…</p>
     } @else if (habitaciones().length === 0) {
-      <p class="estado">Todavía no has creado habitaciones.</p>
+      <p class="estado">Todavía no has subido ningún alquiler.</p>
     } @else {
       <div class="grilla">
         @for (h of habitaciones(); track h.id) {
           <app-tarjeta-habitacion [habitacion]="h" [enlace]="['/mis-habitaciones', h.id, 'editar']">
             <p>
-              <span class="etiqueta" [class.publicada]="h.publicada">
-                {{ h.publicada ? 'Publicada' : 'Borrador' }}
+              <span class="etiqueta" [class.publicada]="h.publicada" [class.suspendida]="h.suspendida">
+                {{ h.suspendida ? 'Suspendido' : h.publicada ? 'Publicado' : 'Borrador' }}
               </span>
             </p>
+            @if (h.suspendida) {
+              <p class="nota">El administrador suspendió este anuncio. Mientras tanto no puedes publicarlo.</p>
+            }
             <div class="acciones">
-              <button class="boton chico" (click)="alternar(h)">{{ h.publicada ? 'Retirar' : 'Publicar' }}</button>
+              @if (!h.suspendida) {
+                <button class="boton chico" (click)="alternar(h)">{{ h.publicada ? 'Retirar' : 'Publicar' }}</button>
+              }
               <a class="boton chico secundario" [routerLink]="['/mis-habitaciones', h.id, 'editar']">Editar</a>
               <button class="boton chico peligro" (click)="eliminar(h)">Eliminar</button>
             </div>

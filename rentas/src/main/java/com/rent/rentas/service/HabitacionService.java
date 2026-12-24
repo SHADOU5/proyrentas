@@ -47,7 +47,7 @@ public class HabitacionService {
     public Habitacion obtenerPublicada(Long id) {
         Habitacion habitacion = repository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Habitación no encontrada"));
-        if (!habitacion.isPublicada()) {
+        if (!habitacion.isPublicada() || habitacion.isSuspendida() || habitacion.getPropietario().isBloqueado()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Habitación no encontrada");
         }
         return habitacion;
@@ -57,35 +57,56 @@ public class HabitacionService {
         return repository.findByPropietario_CorreoIgnoreCaseOrderByFechaCreacionDesc(correo);
     }
 
-    public Habitacion crear(Request request, String correoPropietario) {
+    public Habitacion crear(Request request, String correo) {
         Habitacion habitacion = new Habitacion();
         request.aplicarA(habitacion);
-        asignarRelaciones(habitacion, request, correoPropietario);
+        habitacion.setDistrito(encontrarDistrito(request.distritoId()));
+        habitacion.setPropietario(usuarioRepository.findByCorreoIgnoreCase(correo)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado")));
         return repository.save(habitacion);
     }
 
-    public Habitacion actualizar(Long id, Request request, String correoPropietario) {
-        Habitacion habitacion = encontrarPropia(id, correoPropietario);
+    public Habitacion actualizar(Long id, Request request, String correo) {
+        Habitacion habitacion = encontrarGestionable(id, correo);
         request.aplicarA(habitacion);
-        asignarRelaciones(habitacion, request, correoPropietario);
+        habitacion.setDistrito(encontrarDistrito(request.distritoId()));
         return repository.save(habitacion);
     }
 
-    public Habitacion cambiarPublicacion(Long id, boolean publicada, String correoPropietario) {
-        Habitacion habitacion = encontrarPropia(id, correoPropietario);
+    public Habitacion cambiarPublicacion(Long id, boolean publicada, String correo) {
+        Habitacion habitacion = encontrarGestionable(id, correo);
+        if (publicada && habitacion.isSuspendida()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "El administrador suspendió este anuncio");
+        }
         habitacion.setPublicada(publicada);
         return repository.save(habitacion);
     }
 
-    public void eliminar(Long id, String correoPropietario) {
-        Habitacion habitacion = encontrarPropia(id, correoPropietario);
+    /** Solo para el administrador. */
+    public List<Habitacion> listarTodas() {
+        return repository.findAllByOrderByFechaCreacionDesc();
+    }
+
+    /** Solo para el administrador. Al suspender, el anuncio deja de estar publicado. */
+    public Habitacion cambiarSuspension(Long id, boolean suspendida) {
+        Habitacion habitacion = repository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Habitación no encontrada"));
+        habitacion.setSuspendida(suspendida);
+        if (suspendida) {
+            habitacion.setPublicada(false);
+        }
+        return repository.save(habitacion);
+    }
+
+    public void eliminar(Long id, String correo) {
+        Habitacion habitacion = encontrarGestionable(id, correo);
         List<String> fotos = List.copyOf(habitacion.getFotos());
         repository.delete(habitacion);
         fotos.forEach(this::borrarArchivo);
     }
 
-    public Habitacion agregarFoto(Long id, MultipartFile archivo, String correoPropietario) {
-        Habitacion habitacion = encontrarPropia(id, correoPropietario);
+    public Habitacion agregarFoto(Long id, MultipartFile archivo, String correo) {
+        Habitacion habitacion = encontrarGestionable(id, correo);
         if (habitacion.getFotos().size() >= MAX_FOTOS) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Solo se permiten " + MAX_FOTOS + " fotos por anuncio");
         }
@@ -101,8 +122,8 @@ public class HabitacionService {
         }
     }
 
-    public Habitacion quitarFoto(Long id, String nombre, String correoPropietario) {
-        Habitacion habitacion = encontrarPropia(id, correoPropietario);
+    public Habitacion quitarFoto(Long id, String nombre, String correo) {
+        Habitacion habitacion = encontrarGestionable(id, correo);
         if (!habitacion.getFotos().remove(nombre)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Foto no encontrada");
         }
@@ -138,8 +159,12 @@ public class HabitacionService {
         throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La foto debe ser JPG, PNG o WebP");
     }
 
-    private Habitacion encontrarPropia(Long id, String correoPropietario) {
-        return repository.findByIdAndPropietario_CorreoIgnoreCase(id, correoPropietario)
+    /** El administrador gestiona cualquier anuncio; los demás, solo los suyos. */
+    private Habitacion encontrarGestionable(Long id, String correo) {
+        boolean esAdmin = usuarioRepository.findByCorreoIgnoreCase(correo)
+                .filter(usuario -> usuario.getRol() == Usuario.Rol.ADMIN)
+                .isPresent();
+        return (esAdmin ? repository.findById(id) : repository.findByIdAndPropietario_CorreoIgnoreCase(id, correo))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Habitación no encontrada"));
     }
 
@@ -147,12 +172,8 @@ public class HabitacionService {
         return valor == null || valor.isBlank() ? null : valor.trim();
     }
 
-    private void asignarRelaciones(Habitacion habitacion, Request request, String correoPropietario) {
-        Distrito distrito = distritoRepository.findById(request.distritoId())
+    private Distrito encontrarDistrito(Long id) {
+        return distritoRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Distrito no encontrado"));
-        Usuario usuario = usuarioRepository.findByCorreoIgnoreCase(correoPropietario)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado"));
-        habitacion.setDistrito(distrito);
-        habitacion.setPropietario(usuario);
     }
 }

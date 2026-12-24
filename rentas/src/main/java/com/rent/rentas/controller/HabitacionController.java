@@ -56,6 +56,11 @@ public class HabitacionController {
         return service.listarPropias(authentication.getName());
     }
 
+    @GetMapping("/todas")
+    public List<Habitacion> listarTodas() {
+        return service.listarTodas();
+    }
+
     @GetMapping("/{id}")
     public Habitacion obtener(@PathVariable @Positive Long id) {
         return service.obtenerPublicada(id);
@@ -77,6 +82,12 @@ public class HabitacionController {
     public Habitacion cambiarPublicacion(Authentication authentication, @PathVariable @Positive Long id,
                                          @Valid @RequestBody PublicacionRequest request) {
         return service.cambiarPublicacion(id, request.publicada(), authentication.getName());
+    }
+
+    @PatchMapping("/{id}/suspension")
+    public Habitacion cambiarSuspension(@PathVariable("id") @Positive Long id,
+                                        @Valid @RequestBody SuspensionRequest request) {
+        return service.cambiarSuspension(id, request.suspendida());
     }
 
     @DeleteMapping("/{id}")
@@ -105,5 +116,8 @@ public class HabitacionController {
     }
 
     public record PublicacionRequest(@NotNull Boolean publicada) {
+    }
+
+    public record SuspensionRequest(@NotNull Boolean suspendida) {
     }
 }

@@ -25,6 +25,7 @@ import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.Base64;
 import java.util.HexFormat;
+import java.util.List;
 import java.util.Locale;
 
 @Service
@@ -87,13 +88,16 @@ public class UsuarioService {
         Usuario usuario = repository.findByCorreoIgnoreCase(normalizarCorreo(request.correo()))
                 .filter(cuenta -> passwordEncoder.matches(request.clave(), cuenta.getClave()))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Correo o contraseña incorrectos"));
+        if (usuario.isBloqueado()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Tu cuenta está bloqueada. Comunícate con el administrador");
+        }
         return emitirTokens(usuario);
     }
 
     @Transactional
     public Usuario.TokenResponse renovar(String refreshToken) {
         Usuario usuario = repository.findByRefreshTokenHash(hash(refreshToken))
-                .filter(cuenta -> cuenta.getRefreshTokenExpira() != null
+                .filter(cuenta -> !cuenta.isBloqueado() && cuenta.getRefreshTokenExpira() != null
                         && cuenta.getRefreshTokenExpira().isAfter(LocalDateTime.now(ZoneOffset.UTC)))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Refresh token inválido o vencido"));
         return emitirTokens(usuario);
@@ -107,6 +111,27 @@ public class UsuarioService {
         repository.save(usuario);
     }
 
+    /** Solo para el administrador. */
+    public List<Response> listar() {
+        return repository.findAllByOrderByFechaRegistroDesc().stream().map(Response::desde).toList();
+    }
+
+    /** Solo para el administrador. Al bloquear, la sesión de esa cuenta deja de servir. */
+    @Transactional
+    public Response cambiarBloqueo(Long id, boolean bloqueado) {
+        Usuario usuario = repository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado"));
+        if (usuario.getRol() == Usuario.Rol.ADMIN) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "No se puede bloquear a un administrador");
+        }
+        usuario.setBloqueado(bloqueado);
+        if (bloqueado) {
+            usuario.setRefreshTokenHash(null);
+            usuario.setRefreshTokenExpira(null);
+        }
+        return Response.desde(repository.save(usuario));
+    }
+
     private Usuario.TokenResponse emitirTokens(Usuario usuario) {
         Instant ahora = Instant.now();
         Instant expiraAcceso = ahora.plus(ACCESS_LIFETIME);
@@ -115,7 +140,7 @@ public class UsuarioService {
                 .subject(usuario.getCorreo())
                 .issuedAt(ahora)
                 .expiresAt(expiraAcceso)
-                .claim("role", "USER")
+                .claim("role", usuario.getRol().name())
                 .build();
         JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
         String accessToken = jwtEncoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();

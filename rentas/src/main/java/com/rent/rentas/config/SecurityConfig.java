@@ -7,21 +7,27 @@ import jakarta.servlet.DispatcherType;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.convert.converter.Converter;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtValidators;
+import org.springframework.security.oauth2.server.resource.InvalidBearerTokenException;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -69,13 +75,14 @@ public class SecurityConfig {
         return correo -> usuarios.findByCorreoIgnoreCase(correo)
                 .map(usuario -> User.withUsername(usuario.getCorreo())
                         .password(usuario.getClave())
-                        .roles("USER")
+                        .roles(usuario.getRol().name())
+                        .disabled(usuario.isBloqueado())
                         .build())
                 .orElseThrow(() -> new UsernameNotFoundException("Cuenta no encontrada"));
     }
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    SecurityFilterChain securityFilterChain(HttpSecurity http, UsuarioRepository usuarios) throws Exception {
         http
                 .csrf(csrf -> csrf.disable())
                 .cors(Customizer.withDefaults())
@@ -85,11 +92,29 @@ public class SecurityConfig {
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/usuarios", "/api/auth/login", "/api/auth/refresh").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/habitaciones/mias").authenticated()
+                        // Solo el administrador
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/habitaciones/todas").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PATCH, "/api/habitaciones/*/suspension").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/ubicaciones/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/habitaciones", "/api/habitaciones/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/ubicaciones/**").permitAll()
                         .anyRequest().authenticated())
-                .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()));
+                .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> jwt
+                        .jwtAuthenticationConverter(cuentaActual(usuarios))));
         return http.build();
+    }
+
+    /**
+     * En cada petición se revisa la cuenta en la base de datos, no solo el token.
+     * Así un bloqueo se aplica al instante, sin esperar a que venza el JWT.
+     */
+    private static Converter<Jwt, AbstractAuthenticationToken> cuentaActual(UsuarioRepository usuarios) {
+        return jwt -> usuarios.findByCorreoIgnoreCase(jwt.getSubject())
+                .filter(usuario -> !usuario.isBloqueado())
+                .map(usuario -> new JwtAuthenticationToken(jwt,
+                        List.of(new SimpleGrantedAuthority("ROLE_" + usuario.getRol().name())), usuario.getCorreo()))
+                .orElseThrow(() -> new InvalidBearerTokenException("La cuenta no existe o está bloqueada"));
     }
 
     @Bean

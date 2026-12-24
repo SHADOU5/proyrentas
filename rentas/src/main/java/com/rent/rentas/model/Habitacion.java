@@ -86,7 +86,7 @@ public class Habitacion {
     private Distrito distrito;
 
     // La búsqueda es pública: del propietario solo se muestran el id y el nombre.
-    @JsonIgnoreProperties({"correo", "telefono", "fechaRegistro"})
+    @JsonIgnoreProperties({"correo", "telefono", "fechaRegistro", "rol", "bloqueado"})
     @NotNull
     @ManyToOne(fetch = FetchType.EAGER, optional = false)
     @JoinColumn(name = "usuario_id", nullable = false)
@@ -127,6 +127,9 @@ public class Habitacion {
     @Column(nullable = false)
     private boolean publicada = false;
 
+    // La cambia el administrador: mientras sea true, el propietario no puede publicar.
+    private Boolean suspendida;
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime fechaCreacion = LocalDateTime.now();
 
@@ -157,5 +160,7 @@ public class Habitacion {
     public List<String> getFotos() { return fotos; }
     public boolean isPublicada() { return publicada; }
     public void setPublicada(boolean publicada) { this.publicada = publicada; }
+    public boolean isSuspendida() { return Boolean.TRUE.equals(suspendida); }
+    public void setSuspendida(boolean suspendida) { this.suspendida = suspendida; }
     public LocalDateTime getFechaCreacion() { return fechaCreacion; }
 }
