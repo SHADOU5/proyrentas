@@ -1,4 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { Habitacion } from '../../../domain/models';
 import { FiltrosBusqueda, HabitacionesUseCases } from '../../../application/use-cases/habitaciones.use-cases';
 import { mensajeDeError } from '../../shared/errores';
@@ -11,7 +12,7 @@ import { TarjetaHabitacion } from '../../shared/components/tarjeta-habitacion';
   template: `
     <section class="portada">
       <h1>Encuentra una habitación en alquiler</h1>
-      <p>pon tu ubicacion real para filtrar las alquileres disponibles.</p>
+      <p>Elige la región, la provincia y el distrito para ver los alquileres disponibles.</p>
       <form class="filtros" (submit)="$event.preventDefault(); buscar()">
         <app-selector-ubicacion (cambio)="cambiarFiltros($event)" />
         <button type="submit" class="boton">Buscar</button>
@@ -41,6 +42,7 @@ export class Buscar implements OnInit {
   protected readonly cargando = signal(false);
   protected readonly error = signal<string | null>(null);
   private filtros: FiltrosBusqueda = {};
+  private busqueda?: Subscription;
 
   ngOnInit(): void {
     this.buscar();
@@ -58,7 +60,9 @@ export class Buscar implements OnInit {
   protected buscar(): void {
     this.cargando.set(true);
     this.error.set(null);
-    this.servicio.buscar(this.filtros).subscribe({
+    // Cancela la búsqueda anterior para que una respuesta lenta no pise a la nueva.
+    this.busqueda?.unsubscribe();
+    this.busqueda = this.servicio.buscar(this.filtros).subscribe({
       next: (lista) => {
         this.habitaciones.set(lista);
         this.cargando.set(false);
