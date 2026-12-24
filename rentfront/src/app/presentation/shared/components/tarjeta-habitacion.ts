@@ -17,7 +17,7 @@ import { Habitacion } from '../../../domain/models';
         }
       </a>
       <div class="tarjeta-cuerpo">
-        <p class="precio">{{ h.precioMensual | currency: 'PEN' : 'S/ ' }} <small>/ mes</small></p>
+        <p class="precio">{{ h.precioMensual | currency: 'PEN' : 'S/' }} <small>/ mes</small></p>
         <h3><a [routerLink]="enlace() ?? ['/habitaciones', h.id]">{{ h.titulo }}</a></h3>
         <p class="ubicacion">
           {{ h.distrito.nombre }}, {{ h.distrito.provincia.nombre }}, {{ h.distrito.provincia.region.nombre }}

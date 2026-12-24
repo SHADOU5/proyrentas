@@ -117,3 +117,89 @@ Ejemplo para registrar una cuenta:
 ```
 
 Las solicitudes validan campos requeridos, correo, longitud, teléfono, URL de imagen, precio, camas, nombres e IDs positivos. Los errores de validación devuelven estado 400 con el campo que falló; correos o ubicaciones duplicadas devuelven 409. Configura `CORS_ALLOWED_ORIGINS` con los orígenes exactos del frontend y usa HTTPS fuera del entorno local. La consola H2 está habilitada para desarrollo; desactívala con `H2_CONSOLE_ENABLED=false` en otros entornos.
+# Rentas
+
+API REST con Spring Boot para publicar y buscar habitaciones en alquiler por región, provincia y distrito. La interfaz web está en el proyecto `rentfront` (Angular).
+
+## Tecnologías
+
+Java 21, Spring Boot 4.1.2, Spring Data JPA, Spring Security con JWT, MySQL y H2 (solo para pruebas).
+
+## Modelo de datos
+
+| Tabla | Relación |
+| --- | --- |
+| `usuarios` | Un usuario tiene varias habitaciones |
+| `regiones` | Una región tiene varias provincias |
+| `provincias` | Una provincia tiene varios distritos |
+| `distritos` | Un distrito tiene varias habitaciones |
+| `habitaciones` | Pertenece a un distrito y a un usuario |
+
+## Ejecutar
+
+1. Crea la base de datos en MySQL:
+
+   ```sql
+   CREATE DATABASE IF NOT EXISTS bd_rentas CHARACTER SET utf8mb4;
+   ```
+
+2. Crea el archivo `secretos.properties` junto a `pom.xml`. No se sube a Git:
+
+   ```properties
+   DB_USERNAME=root
+   DB_PASSWORD=tu_clave_de_mysql
+   JWT_SECRET=un_texto_aleatorio_de_mas_de_32_caracteres
+   ```
+
+3. Inicia la API:
+
+   ```powershell
+   ./mvnw.cmd spring-boot:run
+   ```
+
+La API queda en `http://localhost:8080/api`. Al arrancar carga las regiones, provincias y distritos del Perú que falten.
+
+## Rutas
+
+| Método | Ruta | Uso | Token |
+| --- | --- | --- | --- |
+| POST | `/api/usuarios` | Crear cuenta | No |
+| GET, PUT | `/api/usuarios/me` | Ver o editar mi perfil | Sí |
+| POST | `/api/auth/login` | Iniciar sesión | No |
+| POST | `/api/auth/refresh` | Renovar tokens | No |
+| POST | `/api/auth/logout` | Cerrar sesión | Sí |
+| GET | `/api/habitaciones?region=&provincia=&distrito=` | Buscar publicadas | No |
+| GET | `/api/habitaciones/{id}` | Ver una publicada | No |
+| GET | `/api/habitaciones/mias` | Mis habitaciones | Sí |
+| POST | `/api/habitaciones` | Crear borrador | Sí |
+| PUT, DELETE | `/api/habitaciones/{id}` | Editar o eliminar la propia | Sí |
+| PATCH | `/api/habitaciones/{id}/publicacion` | Publicar o retirar | Sí |
+| GET, POST | `/api/ubicaciones/regiones` | Listar o crear regiones | Solo POST |
+| GET, POST | `/api/ubicaciones/regiones/{id}/provincias` | Listar o crear provincias | Solo POST |
+| GET, POST | `/api/ubicaciones/provincias/{id}/distritos` | Listar o crear distritos | Solo POST |
+
+El token se envía en el encabezado `Authorization: Bearer <accessToken>`.
+
+## Seguridad
+
+- Las contraseñas se guardan cifradas con BCrypt.
+- El token de acceso dura 15 minutos y el de renovación, 7 días.
+- Cada usuario solo puede cambiar sus propias habitaciones.
+- Los anuncios públicos no muestran el correo del propietario.
+
+## Pruebas
+
+```powershell
+./mvnw.cmd test
+npx --yes newman run postman/Rentas-API.postman_collection.json
+```
+
+La primera usa H2 en memoria y no toca MySQL. La segunda necesita la API encendida y deja datos de prueba en la base.
+
+## Pendiente antes de publicarlo en internet
+
+- Limitar los intentos de login.
+- Usar HTTPS y un `JWT_SECRET` propio.
+- Guardar el token de renovación en una cookie `HttpOnly`.
+- Permitir solo a administradores crear ubicaciones.
+- Paginar la búsqueda y usar migraciones de base de datos.

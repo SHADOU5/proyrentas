@@ -7,3 +7,6 @@ application*.properties
 application*.yml
 rentas/.maven-cache/
 rentas/secretos.properties
+!rentas/src/main/resources/application.properties
+!rentas/src/test/resources/application.properties
+.maven-cache/

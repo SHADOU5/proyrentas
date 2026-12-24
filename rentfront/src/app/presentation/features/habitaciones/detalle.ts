@@ -19,7 +19,7 @@ import { mensajeDeError } from '../../shared/errores';
         }
         <div>
           <h1>{{ h.titulo }}</h1>
-          <p class="precio grande">{{ h.precioMensual | currency: 'PEN' : 'S/ ' }} <small>/ mes</small></p>
+          <p class="precio grande">{{ h.precioMensual | currency: 'PEN' : 'S/' }} <small>/ mes</small></p>
           <p class="ubicacion">
             {{ h.distrito.nombre }}, {{ h.distrito.provincia.nombre }}, {{ h.distrito.provincia.region.nombre }}
           </p>
