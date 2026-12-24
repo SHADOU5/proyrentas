@@ -2,7 +2,7 @@ import { HttpErrorResponse, HttpInterceptorFn, HttpRequest } from '@angular/comm
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, switchMap, throwError } from 'rxjs';
-import { API_URL } from './api.config';
+import { API_URL } from '../config/api.config';
 import { AuthService } from './auth.service';
 
 const conToken = (req: HttpRequest<unknown>, token: string | null) =>

@@ -1,8 +1,8 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { AuthService } from '../core/auth.service';
-import { mensajeDeError } from '../core/errores';
+import { AuthUseCases } from '../../../application/use-cases/auth.use-cases';
+import { mensajeDeError } from '../../shared/errores';
 import { PATRON_TELEFONO } from './registro';
 
 @Component({
@@ -35,7 +35,7 @@ import { PATRON_TELEFONO } from './registro';
   `,
 })
 export class Perfil implements OnInit {
-  protected readonly auth = inject(AuthService);
+  protected readonly auth = inject(AuthUseCases);
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
     nombre: ['', [Validators.required, Validators.maxLength(100)]],

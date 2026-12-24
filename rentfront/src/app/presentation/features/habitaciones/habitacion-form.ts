@@ -1,11 +1,11 @@
 import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { Distrito, HabitacionRequest } from '../core/models';
-import { HabitacionService } from '../core/habitacion.service';
-import { mensajeDeError } from '../core/errores';
-import { SeleccionUbicacion, SelectorUbicacion } from '../shared/selector-ubicacion';
-import { PATRON_TELEFONO } from './registro';
+import { Distrito, HabitacionRequest } from '../../../domain/models';
+import { HabitacionesUseCases } from '../../../application/use-cases/habitaciones.use-cases';
+import { mensajeDeError } from '../../shared/errores';
+import { SeleccionUbicacion, SelectorUbicacion } from '../../shared/components/selector-ubicacion';
+import { PATRON_TELEFONO } from '../auth/registro';
 
 @Component({
   selector: 'app-habitacion-form',
@@ -50,7 +50,7 @@ import { PATRON_TELEFONO } from './registro';
   `,
 })
 export class HabitacionForm implements OnInit {
-  private readonly servicio = inject(HabitacionService);
+  private readonly servicio = inject(HabitacionesUseCases);
   private readonly router = inject(Router);
 
   /** Viene de la ruta /mis-habitaciones/:id/editar; vacío al crear. */

@@ -1,8 +1,8 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { API_URL } from './api.config';
-import { Habitacion, HabitacionRequest } from './models';
+import { API_URL } from '../config/api.config';
+import { Habitacion, HabitacionRequest } from '../../domain/models';
 
 export interface FiltrosBusqueda {
   region?: string | null;

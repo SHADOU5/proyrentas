@@ -1,8 +1,8 @@
 import { Component, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { AuthService } from '../core/auth.service';
-import { mensajeDeError } from '../core/errores';
+import { AuthUseCases } from '../../../application/use-cases/auth.use-cases';
+import { mensajeDeError } from '../../shared/errores';
 
 @Component({
   selector: 'app-login',
@@ -28,7 +28,7 @@ import { mensajeDeError } from '../core/errores';
   `,
 })
 export class Login {
-  private readonly auth = inject(AuthService);
+  private readonly auth = inject(AuthUseCases);
   private readonly router = inject(Router);
 
   /** Ruta a la que se vuelve después de iniciar sesión (?volver=...). */

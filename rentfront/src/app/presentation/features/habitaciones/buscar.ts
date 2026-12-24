@@ -1,9 +1,9 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { Habitacion } from '../core/models';
-import { FiltrosBusqueda, HabitacionService } from '../core/habitacion.service';
-import { mensajeDeError } from '../core/errores';
-import { SeleccionUbicacion, SelectorUbicacion } from '../shared/selector-ubicacion';
-import { TarjetaHabitacion } from '../shared/tarjeta-habitacion';
+import { Habitacion } from '../../../domain/models';
+import { FiltrosBusqueda, HabitacionesUseCases } from '../../../application/use-cases/habitaciones.use-cases';
+import { mensajeDeError } from '../../shared/errores';
+import { SeleccionUbicacion, SelectorUbicacion } from '../../shared/components/selector-ubicacion';
+import { TarjetaHabitacion } from '../../shared/components/tarjeta-habitacion';
 
 @Component({
   selector: 'app-buscar',
@@ -11,7 +11,7 @@ import { TarjetaHabitacion } from '../shared/tarjeta-habitacion';
   template: `
     <section class="portada">
       <h1>Encuentra una habitación en alquiler</h1>
-      <p>Filtra por región, provincia y distrito.</p>
+      <p>pon tu ubicacion real para filtrar las alquileres disponibles.</p>
       <form class="filtros" (submit)="$event.preventDefault(); buscar()">
         <app-selector-ubicacion (cambio)="cambiarFiltros($event)" />
         <button type="submit" class="boton">Buscar</button>
@@ -35,7 +35,7 @@ import { TarjetaHabitacion } from '../shared/tarjeta-habitacion';
   `,
 })
 export class Buscar implements OnInit {
-  private readonly servicio = inject(HabitacionService);
+  private readonly servicio = inject(HabitacionesUseCases);
 
   protected readonly habitaciones = signal<Habitacion[]>([]);
   protected readonly cargando = signal(false);

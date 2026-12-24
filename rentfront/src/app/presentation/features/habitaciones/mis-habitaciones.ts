@@ -1,9 +1,9 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Habitacion } from '../core/models';
-import { HabitacionService } from '../core/habitacion.service';
-import { mensajeDeError } from '../core/errores';
-import { TarjetaHabitacion } from '../shared/tarjeta-habitacion';
+import { Habitacion } from '../../../domain/models';
+import { HabitacionesUseCases } from '../../../application/use-cases/habitaciones.use-cases';
+import { mensajeDeError } from '../../shared/errores';
+import { TarjetaHabitacion } from '../../shared/components/tarjeta-habitacion';
 
 @Component({
   selector: 'app-mis-habitaciones',
@@ -41,7 +41,7 @@ import { TarjetaHabitacion } from '../shared/tarjeta-habitacion';
   `,
 })
 export class MisHabitaciones implements OnInit {
-  private readonly servicio = inject(HabitacionService);
+  private readonly servicio = inject(HabitacionesUseCases);
 
   protected readonly habitaciones = signal<Habitacion[]>([]);
   protected readonly cargando = signal(true);
