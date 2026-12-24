@@ -46,4 +46,18 @@ export class HabitacionService {
   eliminar(id: number): Observable<void> {
     return this.http.delete<void>(`${this.url}/${id}`);
   }
+
+  subirFoto(id: number, archivo: File): Observable<Habitacion> {
+    const datos = new FormData();
+    datos.append('archivo', archivo);
+    return this.http.post<Habitacion>(`${this.url}/${id}/fotos`, datos);
+  }
+
+  quitarFoto(id: number, nombre: string): Observable<Habitacion> {
+    return this.http.delete<Habitacion>(`${this.url}/${id}/fotos/${nombre}`);
+  }
+
+  urlFoto(nombre: string): string {
+    return `${this.url}/fotos/${nombre}`;
+  }
 }

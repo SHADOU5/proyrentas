@@ -24,9 +24,15 @@ import { TarjetaHabitacion } from '../../shared/components/tarjeta-habitacion';
     } @else if (cargando()) {
       <p class="estado">Buscando…</p>
     } @else if (habitaciones().length === 0) {
-      <p class="estado">No hay habitaciones publicadas con esos filtros.</p>
+      <div class="vacio">
+        <h2>No hay habitaciones publicadas {{ lugar() }}</h2>
+        <p>Prueba con otro distrito, o elige «Todas» en la región para ver todo el Perú.</p>
+      </div>
     } @else {
-      <p class="estado">{{ habitaciones().length }} resultado(s)</p>
+      <h2>
+        {{ habitaciones().length }}
+        {{ habitaciones().length === 1 ? 'habitación disponible' : 'habitaciones disponibles' }} {{ lugar() }}
+      </h2>
       <div class="grilla">
         @for (h of habitaciones(); track h.id) {
           <app-tarjeta-habitacion [habitacion]="h" />
@@ -41,6 +47,7 @@ export class Buscar implements OnInit {
   protected readonly habitaciones = signal<Habitacion[]>([]);
   protected readonly cargando = signal(false);
   protected readonly error = signal<string | null>(null);
+  protected readonly lugar = signal('en todo el Perú');
   private filtros: FiltrosBusqueda = {};
   private busqueda?: Subscription;
 
@@ -54,6 +61,8 @@ export class Buscar implements OnInit {
       provincia: s.provincia?.nombre,
       distrito: s.distrito?.nombre,
     };
+    const nombre = s.distrito?.nombre ?? s.provincia?.nombre ?? s.region?.nombre;
+    this.lugar.set(nombre ? `en ${nombre}` : 'en todo el Perú');
     this.buscar();
   }
 

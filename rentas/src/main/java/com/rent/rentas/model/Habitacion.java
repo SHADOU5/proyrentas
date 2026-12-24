@@ -1,14 +1,19 @@
 package com.rent.rentas.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
@@ -18,13 +23,19 @@ import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.NotNull;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "habitaciones")
 public class Habitacion {
+
+    public enum Tipo { CUARTO, DEPARTAMENTO, MINIDEPARTAMENTO, CASA }
 
     public record Request(
             @NotBlank @Size(max = 120) String titulo,
@@ -34,7 +45,8 @@ public class Habitacion {
             @Size(max = 250) String direccion,
             @NotBlank @Size(max = 30) @Pattern(regexp = "^[+0-9() .-]{7,30}$") String telefonoContacto,
             @Positive @Max(20) Integer cantidadCamas,
-            @Size(max = 500) @Pattern(regexp = "^https?://\\S+$") String urlImagen
+            @Size(max = 500) @Pattern(regexp = "^https?://\\S+$") String urlImagen,
+            Tipo tipo
     ) {
         public void aplicarA(Habitacion habitacion) {
             habitacion.setTitulo(titulo.trim());
@@ -44,6 +56,7 @@ public class Habitacion {
             habitacion.setTelefonoContacto(telefonoContacto.trim());
             habitacion.setCantidadCamas(cantidadCamas);
             habitacion.setUrlImagen(urlImagen == null ? null : urlImagen.trim());
+            habitacion.setTipo(tipo);
         }
     }
 
@@ -98,6 +111,19 @@ public class Habitacion {
     @Column(length = 500)
     private String urlImagen;
 
+    // Si está vacío (anuncios antiguos), se considera un cuarto.
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(length = 20)
+    private Tipo tipo;
+
+    // Nombres de los archivos de foto, en el orden en que se subieron.
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "habitacion_fotos", joinColumns = @JoinColumn(name = "habitacion_id"))
+    @OrderColumn(name = "posicion")
+    @Column(name = "archivo", nullable = false, length = 60)
+    private List<String> fotos = new ArrayList<>();
+
     @Column(nullable = false)
     private boolean publicada = false;
 
@@ -126,6 +152,9 @@ public class Habitacion {
     public void setCantidadCamas(Integer cantidadCamas) { this.cantidadCamas = cantidadCamas; }
     public String getUrlImagen() { return urlImagen; }
     public void setUrlImagen(String urlImagen) { this.urlImagen = urlImagen; }
+    public Tipo getTipo() { return tipo == null ? Tipo.CUARTO : tipo; }
+    public void setTipo(Tipo tipo) { this.tipo = tipo; }
+    public List<String> getFotos() { return fotos; }
     public boolean isPublicada() { return publicada; }
     public void setPublicada(boolean publicada) { this.publicada = publicada; }
     public LocalDateTime getFechaCreacion() { return fechaCreacion; }
