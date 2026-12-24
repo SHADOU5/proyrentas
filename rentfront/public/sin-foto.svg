@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+  <rect width="400" height="300" fill="#cfdcd6"/>
+  <rect x="88" y="34" width="224" height="204" fill="#0f4c45"/>
+  <rect x="100" y="46" width="200" height="180" fill="#8fb3a8"/>
+  <path d="M100 46h62c0 70-18 120-62 150zM300 46h-62c0 70 18 120 62 150z" fill="#f4f7f5"/>
+  <rect x="196" y="46" width="8" height="180" fill="#0f4c45"/>
+  <rect x="76" y="238" width="248" height="14" fill="#0b3732"/>
+  <g transform="rotate(-3 200 150)">
+    <rect x="122" y="112" width="156" height="78" fill="#ffd035"/>
+    <text x="200" y="146" text-anchor="middle" font-family="Arial Narrow, Arial, sans-serif" font-weight="700" font-size="24" textLength="132" lengthAdjust="spacingAndGlyphs" fill="#16211f">SE ALQUILA</text>
+    <text x="200" y="174" text-anchor="middle" font-family="Arial Narrow, Arial, sans-serif" font-weight="700" font-size="21" textLength="84" lengthAdjust="spacingAndGlyphs" fill="#16211f">CUARTO</text>
+  </g>
+</svg>

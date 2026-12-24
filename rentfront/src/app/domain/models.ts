@@ -20,6 +20,16 @@ export interface Propietario {
   nombre: string;
 }
 
+export type TipoAlquiler = 'CUARTO' | 'DEPARTAMENTO' | 'MINIDEPARTAMENTO' | 'CASA';
+
+/** Nombre que ve el usuario para cada tipo. */
+export const TIPOS: Record<TipoAlquiler, string> = {
+  CUARTO: 'Cuarto',
+  DEPARTAMENTO: 'Departamento',
+  MINIDEPARTAMENTO: 'Minidepartamento',
+  CASA: 'Casa',
+};
+
 export interface Habitacion {
   id: number;
   titulo: string;
@@ -31,6 +41,9 @@ export interface Habitacion {
   telefonoContacto: string;
   cantidadCamas: number | null;
   urlImagen: string | null;
+  tipo: TipoAlquiler;
+  /** Nombres de los archivos de foto guardados en el backend. */
+  fotos: string[];
   publicada: boolean;
   fechaCreacion: string;
 }
@@ -44,6 +57,7 @@ export interface HabitacionRequest {
   telefonoContacto: string;
   cantidadCamas: number | null;
   urlImagen: string | null;
+  tipo: TipoAlquiler;
 }
 
 export interface Usuario {

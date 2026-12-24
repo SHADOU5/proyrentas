@@ -8,7 +8,10 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,6 +24,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import org.springframework.security.core.Authentication;
@@ -29,6 +33,8 @@ import org.springframework.security.core.Authentication;
 @RestController
 @RequestMapping("/api/habitaciones")
 public class HabitacionController {
+
+    private static final String NOMBRE_FOTO = "^[0-9a-f-]{36}\\.(jpg|png|webp)$";
 
     private final HabitacionService service;
 
@@ -77,6 +83,25 @@ public class HabitacionController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void eliminar(Authentication authentication, @PathVariable @Positive Long id) {
         service.eliminar(id, authentication.getName());
+    }
+
+    @PostMapping("/{id}/fotos")
+    @ResponseStatus(HttpStatus.CREATED)
+    public Habitacion agregarFoto(Authentication authentication, @PathVariable("id") @Positive Long id,
+                                  @RequestParam("archivo") MultipartFile archivo) {
+        return service.agregarFoto(id, archivo, authentication.getName());
+    }
+
+    @DeleteMapping("/{id}/fotos/{nombre}")
+    public Habitacion quitarFoto(Authentication authentication, @PathVariable("id") @Positive Long id,
+                                 @PathVariable("nombre") @Pattern(regexp = NOMBRE_FOTO) String nombre) {
+        return service.quitarFoto(id, nombre, authentication.getName());
+    }
+
+    @GetMapping("/fotos/{nombre}")
+    public ResponseEntity<Resource> verFoto(@PathVariable("nombre") @Pattern(regexp = NOMBRE_FOTO) String nombre) {
+        String tipo = nombre.endsWith(".png") ? "image/png" : nombre.endsWith(".webp") ? "image/webp" : "image/jpeg";
+        return ResponseEntity.ok().contentType(MediaType.parseMediaType(tipo)).body(service.leerFoto(nombre));
     }
 
     public record PublicacionRequest(@NotNull Boolean publicada) {

@@ -187,6 +187,57 @@ class ApiFlujoTests {
         assertEquals(400, pedir("GET", "/api/habitaciones/abc", null, null).estado());
     }
 
+    // ---------- Tipo de alquiler y fotos ----------
+
+    @Test
+    @DisplayName("El anuncio guarda su tipo; si no se indica, es un cuarto")
+    void tipoDeAlquiler() throws Exception {
+        String correo = correoNuevo();
+        registrar(correo);
+        String token = token(correo);
+        String json = habitacion(900, distritoId("Lima", "Lima", "Surquillo"));
+        assertEquals("CUARTO", pedir("POST", "/api/habitaciones", token, json).leer("$.tipo"));
+
+        String departamento = json.replaceFirst("\\{", "{\"tipo\":\"DEPARTAMENTO\",");
+        assertEquals("DEPARTAMENTO", pedir("POST", "/api/habitaciones", token, departamento).leer("$.tipo"));
+
+        String invalido = json.replaceFirst("\\{", "{\"tipo\":\"CASTILLO\",");
+        assertEquals(400, pedir("POST", "/api/habitaciones", token, invalido).estado());
+    }
+
+    @Test
+    @DisplayName("Solo el propietario sube y quita fotos, y solo se aceptan imágenes")
+    void fotos() throws Exception {
+        String duenia = correoNuevo();
+        String intruso = correoNuevo();
+        registrar(duenia);
+        registrar(intruso);
+        String token = token(duenia);
+        int id = pedir("POST", "/api/habitaciones", token,
+                habitacion(700, distritoId("Lima", "Lima", "Miraflores"))).leer("$.id");
+        byte[] png = {(byte) 0x89, 'P', 'N', 'G', 13, 10, 26, 10, 0, 0, 0, 13, 'I', 'H', 'D', 'R'};
+
+        Respuesta subida = subirFoto(id, token, png);
+        assertEquals(201, subida.estado());
+        List<String> nombres = subida.leer("$.fotos");
+        assertEquals(1, nombres.size());
+        String foto = nombres.getFirst();
+        assertEquals(200, pedir("GET", "/api/habitaciones/fotos/" + foto, null, null).estado());
+
+        assertEquals(400, subirFoto(id, token, "esto no es una foto".getBytes(StandardCharsets.UTF_8)).estado());
+        assertEquals(404, subirFoto(id, token(intruso), png).estado());
+        assertEquals(401, subirFoto(id, null, png).estado());
+
+        for (int i = 2; i <= 5; i++) assertEquals(201, subirFoto(id, token, png).estado());
+        assertEquals(409, subirFoto(id, token, png).estado());
+
+        String ruta = "/api/habitaciones/" + id + "/fotos/" + foto;
+        assertEquals(404, pedir("DELETE", ruta, token(intruso), null).estado());
+        assertEquals(200, pedir("DELETE", ruta, token, null).estado());
+        assertEquals(404, pedir("GET", "/api/habitaciones/fotos/" + foto, null, null).estado());
+        assertEquals(204, pedir("DELETE", "/api/habitaciones/" + id, token, null).estado());
+    }
+
     // ---------- Ayudas ----------
 
     private Respuesta pedir(String metodo, String ruta, String token, String json) throws Exception {
@@ -195,6 +246,21 @@ class ApiFlujoTests {
                 .method(metodo, json == null ? HttpRequest.BodyPublishers.noBody()
                         : HttpRequest.BodyPublishers.ofString(json, StandardCharsets.UTF_8));
         if (json != null) peticion.header("Content-Type", "application/json");
+        if (token != null) peticion.header("Authorization", "Bearer " + token);
+        HttpResponse<String> r = http.send(peticion.build(),
+                HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+        return new Respuesta(r.statusCode(), r.body());
+    }
+
+    private Respuesta subirFoto(int id, String token, byte[] datos) throws Exception {
+        String limite = "limite-de-prueba";
+        byte[] inicio = ("--" + limite + "\r\nContent-Disposition: form-data; name=\"archivo\"; filename=\"foto.png\"\r\n"
+                + "Content-Type: image/png\r\n\r\n").getBytes(StandardCharsets.UTF_8);
+        byte[] fin = ("\r\n--" + limite + "--\r\n").getBytes(StandardCharsets.UTF_8);
+        HttpRequest.Builder peticion = HttpRequest.newBuilder(URI.create("http://localhost:"
+                        + environment.getProperty("local.server.port") + "/api/habitaciones/" + id + "/fotos"))
+                .header("Content-Type", "multipart/form-data; boundary=" + limite)
+                .POST(HttpRequest.BodyPublishers.ofByteArrays(List.of(inicio, datos, fin)));
         if (token != null) peticion.header("Authorization", "Bearer " + token);
         HttpResponse<String> r = http.send(peticion.build(),
                 HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
